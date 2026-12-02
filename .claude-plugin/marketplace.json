@@ -1,0 +1,12 @@
+{
+  "name": "holohq",
+  "description": "HoloHQ session skills for Claude Code.",
+  "owner": { "name": "HoloHQ" },
+  "plugins": [
+    {
+      "name": "holohq",
+      "source": "./plugin",
+      "description": "Session skills for HoloHQ: catch up, wrap up and kick off a project, driven by GitHub issues and a session log."
+    }
+  ]
+}

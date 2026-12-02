@@ -1,0 +1,76 @@
+{
+  "name": "holohq",
+  "version": "0.1.0",
+  "description": "A holographic HUD cockpit for your GitHub projects, for Claude Code users.",
+  "keywords": [
+    "claude-code",
+    "github",
+    "dashboard",
+    "hud",
+    "developer-tools",
+    "cockpit",
+    "cli"
+  ],
+  "homepage": "https://github.com/GNoChance/HoloHQ#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GNoChance/HoloHQ.git"
+  },
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "holohq": "bin/holohq.js"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "templates",
+    "scripts/autostart.ps1",
+    "scripts/start-hidden.vbs",
+    "README.md",
+    "README.fr.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "concurrently -k \"tsx watch server/index.ts --dev\" \"vite --config web/vite.config.ts\"",
+    "build:web": "vite build --config web/vite.config.ts",
+    "build:server": "node -e \"require('fs').rmSync('dist/server',{recursive:true,force:true})\" && tsc -p tsconfig.server.json",
+    "build": "npm run build:web && npm run build:server",
+    "start": "node dist/server/server/index.js",
+    "test": "vitest run",
+    "convention": "tsx server/cli/convention.ts",
+    "config": "tsx server/cli/config.ts",
+    "autostart": "tsx server/cli/autostart.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "pack:check": "node scripts/pack-check.mjs",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.23"
+  },
+  "devDependencies": {
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/rajdhani": "^5.3.0",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "concurrently": "^10.0.7",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "three": "^0.187.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}

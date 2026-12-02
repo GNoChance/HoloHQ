@@ -1,0 +1,19 @@
+{
+  "calls": [
+    {
+      "match": [
+        "auth",
+        "status"
+      ],
+      "stderr": "You are not logged into any GitHub hosts. To log in, run: gh auth login\n",
+      "code": 1
+    },
+    {
+      "match": [
+        "*"
+      ],
+      "stderr": "error connecting to api.github.com\n",
+      "code": 1
+    }
+  ]
+}

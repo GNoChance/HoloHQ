@@ -1,0 +1,273 @@
+@import 'tailwindcss';
+
+/* Palette HUD holographique (Holo) : valeurs par défaut, réécrites sur <html> par le ThemeProvider (shared/themes.ts). */
+:root {
+  color-scheme: dark;
+  --bg: #020509;
+  --bg-glow: #0c3247;
+  --panel-a: #0b2a3a;
+  --panel-b: #04111a;
+  --line: #4fd8ff55;
+  --text: #cfefff;
+  --title: #eafaff;
+  --muted: #7fb3c7;
+  --c: #4fd8ff;
+  --c2: #ffb547;
+  --ok: #4ade80;
+  --err: #f87171;
+  /* Alias des anciens noms, encore utilisés en style en ligne dans les composants */
+  --accent: var(--c);
+  --cyan: var(--c);
+  --warn: var(--c2);
+  --panel: var(--panel-b);
+  --panel-2: #4fd8ff1a;
+  /* Intensité des lueurs (0 : effets discrets) ; texte en surbrillance ; teintes des étiquettes de projets. */
+  --glow: 1;
+  --hi: #ffffff;
+  --node: #9fd6ea;
+  --node-sub: #6fa7bd;
+  --node-cold: #4d7486;
+  --node-cold-dot: #2b5466;
+  --font-ui: 'Rajdhani', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  /* Cases à cocher (et autres contrôles natifs) aux couleurs du thème. */
+  accent-color: var(--c);
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(color-mix(in srgb, var(--c) 13.33%, transparent) 1px, transparent 1.5px) 0 0 / 16px 16px,
+    radial-gradient(circle at 50% 40%, var(--bg-glow) 0%, var(--bg) 70%) fixed;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: 15px;
+}
+
+/* Panneau biseauté : la couche de fond porte la couleur de bordure, ::before dessine l'intérieur
+   (décalé de 1 px) avec le même biseau, d'où une bordure visible aussi sur les diagonales. */
+.card, .holo-dialog {
+  isolation: isolate;
+  background: var(--line);
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+}
+.card::before, .holo-dialog::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--panel-a) 93.33%, transparent), color-mix(in srgb, var(--panel-b) 93.33%, transparent));
+  box-shadow: inset 0 0 24px color-mix(in srgb, var(--c) calc(13.33% * var(--glow)), transparent);
+  clip-path: polygon(13.4px 0, 100% 0, 100% calc(100% - 13.4px), calc(100% - 13.4px) 100%, 0 100%, 0 13.4px);
+}
+.card { position: relative; padding: 14px; }
+/* Menu flottant : fond opaque, rien ne transparaît dessous. */
+.card.popover::before { background: var(--panel-b); }
+
+.btn {
+  background: color-mix(in srgb, var(--c) 9.41%, transparent);
+  border: 1px solid var(--c);
+  color: var(--title);
+  padding: 6px 12px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--c) calc(26.67% * var(--glow)), transparent), inset 0 0 10px color-mix(in srgb, var(--c) calc(13.33% * var(--glow)), transparent);
+}
+.btn:hover { background: color-mix(in srgb, var(--c) 20%, transparent); box-shadow: 0 0 16px color-mix(in srgb, var(--c) calc(46.67% * var(--glow)), transparent), inset 0 0 12px color-mix(in srgb, var(--c) calc(20% * var(--glow)), transparent); }
+.btn:focus-visible { outline: 2px solid var(--c2); outline-offset: 2px; }
+.btn:disabled { opacity: 0.5; cursor: default; box-shadow: none; }
+.btn-primary { background: color-mix(in srgb, var(--c) 25.1%, transparent); border-color: var(--c); color: var(--hi); font-weight: 600; text-shadow: 0 0 8px color-mix(in srgb, var(--c) calc(100% * var(--glow)), transparent); }
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--c);
+  margin-bottom: 8px;
+}
+.label::before { content: '◢ '; }
+
+.hud-title {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--title);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--c) calc(66.67% * var(--glow)), transparent);
+  animation: flick 5s infinite;
+}
+@keyframes flick { 0%, 92%, 100% { opacity: 1 } 93% { opacity: 0.4 } 94% { opacity: 1 } 96% { opacity: 0.6 } }
+
+/* Calque de la hauteur de la zone, bande de 80 px en bas ; seul transform est animé (ni mise en page ni repeinte). */
+.hud-scan {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--c) 7.84%, transparent), transparent) no-repeat bottom / 100% 80px;
+  transform: translateY(-100%); /* hors champ sans animation (mouvement réduit) */
+  animation: scan 6s linear infinite;
+  will-change: transform;
+  pointer-events: none;
+  z-index: 3;
+}
+@keyframes scan { from { transform: translateY(-100%) } to { transform: translateY(80px) } }
+
+.spin { animation: spin 14s linear infinite; }
+.spin-rev { animation-duration: 9s; animation-direction: reverse; }
+@keyframes spin { to { transform: rotate(360deg) } }
+
+.muted { color: var(--muted); }
+.skeleton { background: linear-gradient(90deg, color-mix(in srgb, var(--c) 6.67%, transparent), color-mix(in srgb, var(--c) 20%, transparent), color-mix(in srgb, var(--c) 6.67%, transparent)); background-size: 200% 100%; animation: sk 1.3s infinite; height: 12px; margin: 8px 0; }
+@keyframes sk { to { background-position: -200% 0; } }
+
+.side-item { display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; background: none; border: 0; border-left: 2px solid transparent; color: var(--muted); padding: 4px 8px; cursor: pointer; font: inherit; }
+.side-item:hover { color: var(--title); background: color-mix(in srgb, var(--c) 7.84%, transparent); }
+.side-item.active { color: var(--hi); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 20%, transparent), transparent); border-left-color: var(--c); text-shadow: 0 0 8px color-mix(in srgb, var(--c) calc(100% * var(--glow)), transparent); }
+.badge { font-family: var(--font-mono); font-size: 10px; font-weight: 600; color: var(--c2); border: 1px solid color-mix(in srgb, var(--c2) 33.33%, transparent); padding: 0 4px; }
+.err { color: var(--err); }
+a { color: var(--c); }
+.card code, .mono { font-family: var(--font-mono); }
+input[type='text'], input[type='date'], select, textarea { background: color-mix(in srgb, var(--bg) 80%, transparent); border: 1px solid var(--line); color: var(--text); padding: 5px 8px; font: inherit; }
+input[type='text']:focus, input[type='date']:focus, select:focus, textarea:focus { outline: 1px solid var(--c); box-shadow: 0 0 8px color-mix(in srgb, var(--c) calc(33.33% * var(--glow)), transparent); }
+textarea { resize: vertical; }
+
+/* Hauteur bornée et sans défilement propre : le biseau (::before) couvre toujours toute la boîte. Seuls les champs
+   (.holo-dialog-body) défilent ; titre, erreur et boutons restent visibles. */
+.holo-dialog { color: var(--text); border: 0; padding: 19px; width: min(440px, 92vw); max-height: calc(100dvh - 48px); overflow: hidden; margin: auto; }
+.holo-dialog[open] { display: flex; flex-direction: column; }
+.holo-dialog-form { flex: 1 1 auto; min-height: 0; }
+/* Marge négative + retrait : les contours de focus des champs ne sont pas rognés par le défilement. */
+.holo-dialog-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: -4px; padding: 4px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--c) 50%, transparent) transparent; }
+/* ::backdrop n'hérite des variables que dans les navigateurs récents : repli sur le fond Holo. */
+.holo-dialog::backdrop { background: color-mix(in srgb, var(--bg, #020509) 80%, transparent); }
+
+/* Accueil */
+.home-grid { overflow-x: clip; display: grid; gap: 16px; min-height: 100%; grid-template-columns: 1fr; }
+.home-globe { order: 0; }
+.home-readout { order: 1; }
+.home-resume { order: 2; }
+.home-deadlines { order: 3; }
+.home-todo { order: 4; }
+@media (min-width: 1100px) {
+  .home-grid { grid-template-columns: minmax(220px, 270px) minmax(0, 1fr) minmax(220px, 270px); grid-template-rows: auto 1fr auto; }
+  .home-globe { grid-column: 2; grid-row: 1 / 4; display: flex; align-items: center; justify-content: center; }
+  .home-resume { grid-column: 1; grid-row: 1; }
+  .home-deadlines { grid-column: 1; grid-row: 3; }
+  .home-readout { grid-column: 3; grid-row: 1; display: flex; justify-content: flex-end; }
+  .home-todo { grid-column: 3; grid-row: 3; }
+}
+.home-panel { font-size: 14px; }
+.home-row { display: flex; gap: 8px; width: 100%; text-align: left; background: none; border: 0; color: var(--text); font: inherit; padding: 3px 0; cursor: pointer; }
+.home-row:hover { color: var(--title); text-shadow: 0 0 8px color-mix(in srgb, var(--c) calc(100% * var(--glow)), transparent); }
+.home-row:focus-visible { outline: 2px solid var(--c2); }
+.home-row b { color: var(--c); font-family: var(--font-mono); font-weight: 400; font-size: 12px; min-width: 38px; padding-top: 2px; }
+.readout { font-family: var(--font-mono); font-size: 10px; color: var(--c2); text-align: right; line-height: 1.6; }
+.readout .stale { color: var(--muted); }
+.orb { position: relative; flex: 0 1 600px; width: min(100%, 600px); aspect-ratio: 1; margin: 0 auto; }
+.ring { position: absolute; border-radius: 50%; pointer-events: none; }
+.ring-veille { border: 1px dashed color-mix(in srgb, var(--c) 20%, transparent); animation: spin 60s linear infinite; }
+.ring-recent { border: 1px solid color-mix(in srgb, var(--c) 26.67%, transparent); border-top-color: var(--c); animation: spin 30s linear infinite reverse; }
+.ring-actif { border: 2px solid color-mix(in srgb, var(--c) 13.33%, transparent); border-left-color: color-mix(in srgb, var(--c) 66.67%, transparent); animation: spin 12s linear infinite; }
+.core { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c) 33.33%, transparent), color-mix(in srgb, var(--c) 6.67%, transparent) 60%, transparent 72%); border: 1px solid var(--c); box-shadow: 0 0 50px color-mix(in srgb, var(--c) calc(33.33% * var(--glow)), transparent); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+/* Marque HOLOHQ (6 lettres) : taille et espacement choisis pour tenir dans le cercle de 120 px ; le retrait gauche compense l'espacement final (centrage). */
+.core h4 { margin: 0; font-size: 21px; letter-spacing: 0.14em; padding-left: 0.14em; color: var(--title); text-shadow: 0 0 14px color-mix(in srgb, var(--c) calc(100% * var(--glow)), transparent); }
+.node { position: absolute; transform: translate(-50%, -50%); background: none; border: 0; padding: 2px 4px; cursor: pointer; font: inherit; font-size: 13px; color: var(--node); white-space: nowrap; text-align: center; line-height: 1.1; }
+.node:hover { color: var(--hi); text-shadow: 0 0 8px color-mix(in srgb, var(--c) calc(100% * var(--glow)), transparent); }
+.node:focus-visible { outline: 2px solid var(--c2); }
+.node .dot { display: block; margin: 0 auto 4px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px color-mix(in srgb, var(--c) calc(100% * var(--glow)), transparent); }
+.node small { display: block; font-family: var(--font-mono); font-size: 9px; color: var(--node-sub); }
+.node.hot { color: var(--hi); font-weight: 700; font-size: 15px; text-shadow: 0 0 8px color-mix(in srgb, var(--c) calc(100% * var(--glow)), transparent); }
+.node.hot .dot { background: var(--c2); animation: pulse 2s infinite; }
+.node.cold { color: var(--node-cold); font-size: 11px; }
+.node.cold .dot { background: var(--node-cold-dot); box-shadow: none; }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 8px color-mix(in srgb, var(--c2) calc(100% * var(--glow)), transparent) } 50% { box-shadow: 0 0 18px color-mix(in srgb, var(--c2) calc(100% * var(--glow)), transparent), 0 0 30px color-mix(in srgb, var(--c2) calc(100% * var(--glow)), transparent) } }
+/* Globe 3D : le canevas remplit sa cellule ; les étiquettes (Html de drei) restent dans son contexte d'empilement. */
+.globe { position: relative; isolation: isolate; container-type: size; width: 100%; height: clamp(440px, 65vh, 640px); align-self: stretch; cursor: grab; }
+@media (min-width: 1100px) { .globe { height: 100%; min-height: 440px; } }
+.globe:active { cursor: grabbing; }
+.globe-core { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; z-index: 1; }
+/* Même marque au centre du globe : 20 px au plus, réduite avec le globe (6.5cqmin ≈ largeur de la sphère / 5.5) pour rester dans la sphère ; sa boîte (h4 + nombre de projets, 85 × 42 px au plus) tient dans CORE_W × CORE_H de Globe.tsx. */
+.globe-core h4 { margin: 0; font-size: clamp(13px, 6.5cqmin, 20px); letter-spacing: 0.14em; padding-left: 0.14em; color: var(--title); text-shadow: 0 0 14px color-mix(in srgb, var(--c) calc(100% * var(--glow)), transparent); }
+.globe-core span { font-size: 9px; color: var(--c); letter-spacing: 0.15em; }
+.globe-labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
+.gnode { position: relative; display: block; pointer-events: auto; transform: translate(-50%, 6px); background: none; border: 0; padding: 1px 3px; cursor: pointer; font: inherit; font-size: 12px; color: var(--node); white-space: nowrap; text-align: center; line-height: 1.05; text-shadow: 0 0 4px var(--bg), 0 0 8px var(--bg); transition: opacity 0.3s; }
+.gnode small { display: block; font-family: var(--font-mono); font-size: 8.5px; color: var(--node-sub); }
+.gnode:hover, .gnode:focus-visible { color: var(--hi); text-shadow: 0 0 8px color-mix(in srgb, var(--c) calc(100% * var(--glow)), transparent); opacity: 1; }
+.gnode:focus-visible { outline: 2px solid var(--c2); }
+.gnode.hot { color: var(--hi); font-weight: 700; font-size: 13px; text-shadow: 0 0 8px color-mix(in srgb, var(--c2) calc(100% * var(--glow)), transparent); }
+.gnode.cold { color: var(--node-cold); font-size: 10px; }
+.gnode.far { opacity: 0.4; }
+/* Déjà sombres, les étiquettes en veille gardent un plancher lisible derrière le globe. */
+.gnode.cold.far { opacity: 0.6; }
+.gnode.far:hover, .gnode.far:focus-visible { opacity: 1; }
+/* Chevauche une étiquette plus prioritaire ou le texte central : estompée et inerte (le clic va à celle de dessus). */
+.globe-labels .gnode.masked { opacity: 0.12; pointer-events: none; }
+.globe-labels .gnode.masked:focus-visible { opacity: 1; }
+/* Le projet chaud passe au-dessus des autres étiquettes ; le survol, au-dessus de tout. */
+.globe-labels > div:has(.gnode.hot) { z-index: 39 !important; }
+.globe-labels > div:has(.gnode:hover, .gnode:focus-visible) { z-index: 40 !important; }
+.gtip { display: none; pointer-events: none; position: absolute; left: 50%; top: calc(100% + 4px); transform: translateX(-50%); padding: 4px 8px; background: color-mix(in srgb, var(--panel-b) 93.33%, transparent); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); box-shadow: 0 0 12px color-mix(in srgb, var(--c) calc(20% * var(--glow)), transparent); font-family: var(--font-mono); font-size: 10px; font-weight: 400; color: var(--text); text-align: left; text-shadow: none; line-height: 1.5; max-width: 260px; }
+.gtip span { display: block; overflow: hidden; text-overflow: ellipsis; }
+.gnode:hover .gtip, .gnode:focus-visible .gtip { display: block; }
+
+/* Fenêtre sans focus : les animations CSS se figent, comme le globe. */
+html.unfocused :is(.hud-scan, .hud-title, .spin, .ring, .node.hot .dot) { animation-play-state: paused; }
+
+/* Effets discrets (réglage) : mêmes animations coupées que pour le mouvement réduit ; les lueurs sont adoucies via --glow (35 % de leur intensité). */
+[data-effects="subtle"] :is(.hud-title, .hud-scan, .spin, .skeleton, .ring, .node.hot .dot) { animation: none; }
+
+/* Thème clair : pas de trame de points ni de ligne de scan. */
+[data-mode="light"] { color-scheme: light; }
+[data-mode="light"] body { background: radial-gradient(circle at 50% 40%, var(--bg-glow) 0%, var(--bg) 70%) fixed; background-color: var(--bg); }
+[data-mode="light"] .hud-scan { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-title, .hud-scan, .spin, .skeleton, .ring, .node.hot .dot { animation: none; }
+  .gnode { transition: none; }
+}
+
+.holo-dialog.wide { width: min(560px, 92vw); }
+
+/* Choix du thème : chaque vignette est un mini-accueil peint avec les variables --v-* de son thème (posées en ligne). */
+.theme-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.theme-tile { display: flex; flex-direction: column; gap: 4px; padding: 3px 3px 5px; background: none; border: 1px solid var(--line); color: var(--text); font: inherit; font-size: 12px; text-align: center; cursor: pointer; }
+.theme-tile:hover { border-color: var(--c); }
+.theme-tile[aria-pressed='true'] { border-color: var(--c); color: var(--title); font-weight: 700; box-shadow: 0 0 10px color-mix(in srgb, var(--c) calc(46.67% * var(--glow)), transparent), inset 0 0 0 1px var(--c); }
+.theme-tile:focus-visible { outline: 2px solid var(--c2); outline-offset: 2px; }
+.theme-mini { position: relative; display: block; height: 74px; overflow: hidden; background: radial-gradient(circle at 70% 45%, var(--v-bg2), var(--v-bg) 70%); }
+.theme-mini::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(color-mix(in srgb, var(--v-c) calc(18% * var(--v-glow)), transparent) 1px, transparent 1.5px); background-size: 9px 9px; }
+.theme-mini > span { position: absolute; }
+.tm-title { left: 6px; top: 4px; font-size: 9px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; color: var(--v-tx); text-shadow: 0 0 6px color-mix(in srgb, var(--v-c) calc(100% * var(--v-glow)), transparent); }
+.tm-panel { left: 6px; top: 21px; width: 50%; height: 44px; display: flex; flex-direction: column; gap: 5px; padding: 6px 5px; box-sizing: border-box; background: linear-gradient(135deg, var(--v-pa), var(--v-pb)); border: 1px solid color-mix(in srgb, var(--v-c) 50%, transparent); clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px); }
+.tm-panel > span { display: block; }
+.tm-line { height: 3px; width: 85%; background: var(--v-tx); opacity: 0.85; }
+.tm-line.tm-hot { width: 60%; background: var(--v-c2); opacity: 1; }
+.tm-btn { margin-top: auto; height: 7px; width: 70%; border: 1px solid var(--v-c); background: color-mix(in srgb, var(--v-c) 15%, transparent); }
+.tm-orb { right: 7px; top: 12px; width: 52px; height: 52px; border-radius: 50%; border: 1px dashed color-mix(in srgb, var(--v-c) 50%, transparent); }
+.tm-orb::after { content: ''; position: absolute; inset: 14px; border-radius: 50%; border: 1px solid var(--v-c); box-shadow: 0 0 10px color-mix(in srgb, var(--v-c) calc(50% * var(--v-glow)), transparent), inset 0 0 8px color-mix(in srgb, var(--v-c) calc(35% * var(--v-glow)), transparent); }
+.tm-dot { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--v-c); }
+.tm-dot:nth-child(1) { left: 23px; top: -3px; background: var(--v-c2); box-shadow: 0 0 6px color-mix(in srgb, var(--v-c2) calc(100% * var(--v-glow)), transparent); }
+.tm-dot:nth-child(2) { right: -3px; top: 23px; }
+.tm-dot:nth-child(3) { left: 4px; top: 38px; }
+/* Interrupteur à deux positions (effets, fond du Perso). */
+.seg { display: inline-flex; border: 1px solid var(--line); }
+.seg button { background: none; border: 0; color: var(--muted); padding: 4px 10px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; }
+.seg button:hover { color: var(--title); }
+.seg button[aria-pressed='true'] { background: color-mix(in srgb, var(--c) 25.1%, transparent); color: var(--hi); }
+.seg button:focus-visible { outline: 2px solid var(--c2); outline-offset: -2px; }
+input[type='color'] { width: 34px; height: 24px; padding: 0 2px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 80%, transparent); cursor: pointer; }
+/* Perso : bordure pointillée et rappel sous le nom, pour le distinguer des préréglages. */
+.theme-tile-custom { border-style: dashed; }
+.theme-hint { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.04em; line-height: 1.2; color: var(--muted); font-weight: 400; }
+
+/* Mode démo : pastille fixe en haut au centre (zone libre de l’accueil et des projets), au-dessus du globe, transparente aux clics. */
+.demo-banner { position: fixed; top: 6px; left: 50%; transform: translateX(-50%); z-index: 50; pointer-events: none; font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.25em; color: var(--c2); padding: 2px 6px 2px 9px; border: 1px solid color-mix(in srgb, var(--c2) 50%, transparent); background: color-mix(in srgb, var(--panel-b) 85%, transparent); box-shadow: 0 0 10px color-mix(in srgb, var(--c2) calc(25% * var(--glow)), transparent); }

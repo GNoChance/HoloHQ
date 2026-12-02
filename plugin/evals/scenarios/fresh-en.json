@@ -1,0 +1,78 @@
+{
+  "issues": [],
+  "prs": [],
+  "calls": [
+    {
+      "match": [
+        "auth",
+        "status"
+      ],
+      "stderr": "github.com\n  ✓ Logged in to github.com account octocat\n"
+    },
+    {
+      "match": [
+        "repo",
+        "view"
+      ],
+      "json": {
+        "nameWithOwner": "octocat/demo",
+        "name": "demo",
+        "url": "https://github.com/octocat/demo"
+      }
+    },
+    {
+      "match": [
+        "issue",
+        "create"
+      ],
+      "stdout": "https://github.com/octocat/demo/issues/42\n"
+    },
+    {
+      "match": [
+        "issue",
+        "comment"
+      ],
+      "stdout": "https://github.com/octocat/demo/issues/1#issuecomment-1001\n"
+    },
+    {
+      "match": [
+        "issue",
+        "close"
+      ],
+      "stdout": "✓ Closed issue\n"
+    },
+    {
+      "match": [
+        "label",
+        "create"
+      ],
+      "stdout": "✓ Label created in octocat/demo\n"
+    },
+    {
+      "match": [
+        "api",
+        "-X|--method",
+        "POST"
+      ],
+      "json": {
+        "number": 1,
+        "title": "Sprint 1",
+        "html_url": "https://github.com/octocat/demo/milestone/1"
+      }
+    },
+    {
+      "match": [
+        "label",
+        "list"
+      ],
+      "json": []
+    },
+    {
+      "match": [
+        "api",
+        "repos/{owner}/{repo}/milestones*"
+      ],
+      "json": []
+    }
+  ]
+}
