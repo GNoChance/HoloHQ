@@ -298,16 +298,22 @@ describe('editorLaunch', () => {
 })
 
 describe('pathLookup', () => {
-  it('trouve un exécutable dans PATH, avec PATHEXT sous Windows', async () => {
-    const bin = join(root, 'bin')
+  // Un PATH POSIX (séparateur `:`) ne peut pas contenir un chemin à lettre de lecteur : `C:\…\bin` y devient
+  // `C` + `\…\bin`, résolu sur le lecteur courant. Ce cas est donc testé sur un hôte POSIX seulement.
+  it.skipIf(process.platform === 'win32')('trouve un exécutable dans PATH (POSIX)', async () => {
+    const bin = join(root, 'bin-posix')
     await mkdir(join(bin, 'dir'), { recursive: true })
     await writeFile(join(bin, 'kitty'), '')
-    await writeFile(join(bin, 'wt.exe'), '')
-    await writeFile(join(bin, 'code.cmd'), '')
     const lin = pathLookup({ PATH: bin }, 'linux')
     expect(lin('kitty')).toBe(true)
     expect(lin('konsole')).toBe(false)
     expect(lin('dir')).toBe(false)
+  })
+  it('trouve un exécutable dans PATH, avec PATHEXT sous Windows', async () => {
+    const bin = join(root, 'bin')
+    await mkdir(bin, { recursive: true })
+    await writeFile(join(bin, 'wt.exe'), '')
+    await writeFile(join(bin, 'code.cmd'), '')
     const win = pathLookup({ Path: bin, PATHEXT: '.COM;.EXE;.CMD' }, 'win32')
     expect(win('wt.exe')).toBe(true)
     expect(win('code')).toBe(true)
