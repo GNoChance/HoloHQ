@@ -1,6 +1,6 @@
 {
   "name": "holohq",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A holographic HUD cockpit for your GitHub projects, for Claude Code users.",
   "keywords": [
     "claude-code",
