@@ -4,6 +4,11 @@ export type Cmd = { cmd: string; args: string[] }
 export type AutostartPlan = {
   files: Array<{ path: string; content: string }>
   commands: Cmd[]
+  /**
+   * Lancement immédiat, quand `commands` se contente d'enregistrer le démarrage (Windows). Sans danger si HoloHQ
+   * tourne déjà : la nouvelle instance voit l'ancienne sur le port et s'arrête.
+   */
+  start: Cmd[]
   remove: { files: string[]; commands: Cmd[] }
 }
 export type AutostartCtx = {
@@ -55,6 +60,7 @@ export function autostartPlan(platform: NodeJS.Platform, ctx: AutostartCtx): Aut
     return {
       files: [],
       commands: [{ cmd: 'powershell', args: [...base, '-Install', '-TaskName', WINDOWS_TASK, '-Node', node, '-Entry', entry] }],
+      start: [{ cmd: 'schtasks', args: ['/Run', '/TN', WINDOWS_TASK] }],
       remove: { files: [], commands: [{ cmd: 'powershell', args: [...base, '-Remove', '-TaskName', WINDOWS_TASK] }] },
     }
   }
@@ -91,6 +97,7 @@ ${envVars}</dict>
     return {
       files: [{ path, content }],
       commands: [{ cmd: 'launchctl', args: ['load', '-w', path] }],
+      start: [],
       remove: { files: [path], commands: [{ cmd: 'launchctl', args: ['unload', path] }] },
     }
   }
@@ -127,6 +134,7 @@ Terminal=false
       },
     ],
     commands: [{ cmd: 'systemctl', args: ['--user', 'enable', '--now', 'holohq.service'] }],
+    start: [],
     remove: { files: [service, desktop], commands: [{ cmd: 'systemctl', args: ['--user', 'disable', '--now', 'holohq.service'] }] },
   }
 }
@@ -140,6 +148,7 @@ export function forSystemd(plan: AutostartPlan, hasSystemctl: boolean): Autostar
   return {
     files: plan.files.filter(f => isDesktop(f.path)),
     commands: [],
+    start: [],
     remove: { files: plan.remove.files, commands: [] },
   }
 }

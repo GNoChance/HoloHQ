@@ -48,6 +48,34 @@ describe('runAutostart', () => {
     }
     expect((await runAutostart('off', sim({ pkg: '/x/_npx/y' }).deps)).ok).toBe(true)
   })
+  it('win32 on : installe la tâche puis la lance tout de suite', async () => {
+    const s = sim({ platform: 'win32', pkg: String.raw`C:\h`, home: String.raw`C:\Users\ada` })
+    const r = await runAutostart('on', s.deps)
+    expect(r.ok).toBe(true)
+    expect(s.calls).toHaveLength(2)
+    expect(s.calls[0]).toContain('-Install -TaskName HoloHQ')
+    expect(s.calls[1]).toBe('schtasks /Run /TN HoloHQ')
+    expect(r.steps.at(-1)).toBe('Autostart enabled.')
+  })
+  it('win32 on : un échec du lancement immédiat n’annule pas l’activation (la tâche est enregistrée)', async () => {
+    const s = sim({
+      platform: 'win32',
+      pkg: String.raw`C:\h`,
+      home: String.raw`C:\Users\ada`,
+      exec: async (cmd) => {
+        if (cmd === 'schtasks') throw new Error('access denied')
+        return { stdout: '' }
+      },
+    })
+    const r = await runAutostart('on', s.deps)
+    expect(r.ok).toBe(true)
+    expect(r.steps.join('\n')).toContain('Could not start HoloHQ now (access denied); it will start at next logon.')
+  })
+  it('win32 off : ne lance rien', async () => {
+    const s = sim({ platform: 'win32', pkg: String.raw`C:\h`, home: String.raw`C:\Users\ada` })
+    await runAutostart('off', s.deps)
+    expect(s.calls.some((c) => c.startsWith('schtasks'))).toBe(false)
+  })
   it('darwin off : décharge puis supprime le plist', async () => {
     const s = sim()
     const r = await runAutostart('off', s.deps)

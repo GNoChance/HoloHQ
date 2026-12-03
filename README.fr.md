@@ -74,7 +74,7 @@ Ligne de commande :
 | `holohq` ou `holohq start` | démarre le serveur et ouvre le navigateur |
 | `--no-open` | n'ouvre pas le navigateur |
 | `--port <n>` | utilise un autre port (4242 par défaut) |
-| `holohq autostart on\|off` | lance HoloHQ à l'ouverture de session (ou l'arrête) |
+| `holohq autostart on\|off` | lance HoloHQ tout de suite et à chaque ouverture de session (ou l'arrête) |
 | `holohq convention <owner/repo> [--lang en\|fr]` | met en place la convention de journal sur un dépôt |
 | `holohq config path` | affiche le chemin du fichier de config |
 | `holohq config import <fichier>` | importe une config (validée, fusionnée avec les valeurs par défaut, ancien fichier gardé en `.bak`) |
@@ -108,7 +108,7 @@ Variables d'environnement :
 - `HOLOHQ_CONFIG` : chemin d'un autre fichier de config.
 - `HOLOHQ_PORT` : force le port pour un lancement (dev, tests, second exemplaire). Jamais enregistré dans le fichier.
 
-Le démarrage automatique (`holohq autostart on`) utilise une tâche planifiée sous Windows, un LaunchAgent sous macOS, et un service systemd utilisateur sous Linux (autostart XDG sans `systemctl`). Relancez `on` si Node ou votre `PATH` change.
+Le démarrage automatique (`holohq autostart on`) utilise une tâche planifiée sous Windows, un LaunchAgent sous macOS, et un service systemd utilisateur sous Linux (autostart XDG sans `systemctl`, qui ne lance HoloHQ qu'à la prochaine ouverture de session). Relancez `on` si Node ou votre `PATH` change.
 
 ## Comment ça marche
 

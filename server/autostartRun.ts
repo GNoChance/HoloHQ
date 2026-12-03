@@ -46,6 +46,14 @@ export async function runAutostart(mode: 'on' | 'off', deps: AutostartDeps): Pro
         written.push(f.path)
       }
       for (const c of plan.commands) await runCmd(c)
+      // Le démarrage est enregistré : un échec du lancement immédiat ne l'annule pas.
+      for (const c of plan.start) {
+        try {
+          await runCmd(c)
+        } catch (e) {
+          steps.push(`Could not start HoloHQ now (${e instanceof Error ? e.message : String(e)}); it will start at next logon.`)
+        }
+      }
       steps.push('Autostart enabled.')
     } else {
       for (const c of plan.remove.commands) {

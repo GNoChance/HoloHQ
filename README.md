@@ -74,7 +74,7 @@ CLI:
 | `holohq` or `holohq start` | start the server and open the browser |
 | `--no-open` | do not open the browser |
 | `--port <n>` | use another port (default 4242) |
-| `holohq autostart on\|off` | start HoloHQ at login (or stop doing so) |
+| `holohq autostart on\|off` | start HoloHQ now and at every login (or stop doing so) |
 | `holohq convention <owner/repo> [--lang en\|fr]` | set up the journal convention on a repo |
 | `holohq config path` | print the config file path |
 | `holohq config import <file>` | import a config (validated, merged with defaults, old file kept as `.bak`) |
@@ -108,7 +108,7 @@ Environment variables:
 - `HOLOHQ_CONFIG`: path to another config file.
 - `HOLOHQ_PORT`: force the port for one run (dev, tests, a second instance). Never saved to the file.
 
-Autostart (`holohq autostart on`) uses a scheduled task on Windows, a LaunchAgent on macOS, and a systemd user service on Linux (XDG autostart without `systemctl`). Run `on` again if Node or your `PATH` changes.
+Autostart (`holohq autostart on`) uses a scheduled task on Windows, a LaunchAgent on macOS, and a systemd user service on Linux (XDG autostart without `systemctl`, which only starts HoloHQ at your next login). Run `on` again if Node or your `PATH` changes.
 
 ## How it works
 

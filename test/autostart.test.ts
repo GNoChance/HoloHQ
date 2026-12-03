@@ -102,6 +102,13 @@ describe('autostartPlan win32', () => {
       '-Install', '-TaskName', 'HoloHQ', '-Node', ctx.node, '-Entry', ctx.entry,
     ] }])
   })
+  it('lance la tâche tout de suite après l’avoir installée (sinon rien avant la prochaine ouverture de session)', () => {
+    expect(p.start).toEqual([{ cmd: 'schtasks', args: ['/Run', '/TN', 'HoloHQ'] }])
+  })
+  it('macOS et systemd démarrent déjà le serveur (RunAtLoad, enable --now) : rien de plus à lancer', () => {
+    expect(autostartPlan('darwin', { ...ctx, home: '/Users/ada' }).start).toEqual([])
+    expect(autostartPlan('linux', { ...ctx, home: '/home/ada' }).start).toEqual([])
+  })
   it('supprime la tâche HoloHQ', () => {
     expect(p.remove.files).toEqual([])
     expect(p.remove.commands[0].args).toEqual(['-ExecutionPolicy', 'Bypass', '-File', script, '-Remove', '-TaskName', 'HoloHQ'])
