@@ -72,7 +72,7 @@ export function register(app: Hono, deps: Deps): void {
       const p: LocalProject = { id: projectId(path), name: b.name, path, repo, duplicates: [] }
       remember(p)
       // Le projet est créé même si le terminal ne peut pas s'ouvrir (chemin refusé, aucun terminal) : on le dit.
-      const l = claudeLaunch(path, deps.config.skills.kickoff, launchCtx(deps))
+      const l = claudeLaunch(path, { skill: deps.config.skills.kickoff }, launchCtx(deps))
       if ('error' in l) return c.json({ ...p, launchError: l } satisfies NewProjectResult, 201)
       deps.spawnDetached(l.cmd, l.args)
       return c.json(p satisfies NewProjectResult, 201)

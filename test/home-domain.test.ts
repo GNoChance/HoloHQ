@@ -10,7 +10,7 @@ const p = (name: string, date: string | null, opts: { modified?: number; untrack
   git: { branch: 'main', modified: opts.modified ?? 0, untracked: opts.untracked ?? 0, ahead: 0, lastCommit: date ? { hash: 'h', date, subject: `s-${name}` } : null },
 } as LocalWithGit)
 
-const detail = (partial: Partial<ProjectDetail> = {}): ProjectDetail => ({ sprint: null, ideas: [], openBugs: 0, openPrs: 0, journal: null, hasConvention: false, ...partial })
+const detail = (partial: Partial<ProjectDetail> = {}): ProjectDetail => ({ sprint: null, ideas: [], openBugs: 0, openPrs: 0, prs: [], journal: null, hasConvention: false, ...partial })
 
 const hp = (name: string, tier: Tier, extra: Partial<HomeProject> = {}): HomeProject =>
   ({ id: name, name, tier, lastActivity: null, branch: null, dirty: 0, lastSubject: `s-${name}`, openPrs: 0, ...extra })
@@ -59,15 +59,15 @@ describe('applyPrs', () => {
 
 describe('pickResume', () => {
   it('saute les projets sans détail', () => {
-    const last = { date: 'd', fait: 'F', reste: 'R', prochaine: 'P', url: 'u' }
-    const res = pickResume([hp('a', 'actif'), hp('b', 'actif')], new Map([['b', detail({ journal: { number: 1, url: 'u', last } })]]))
+    const last = { date: 'd', fait: 'F', reste: 'R', prochaine: 'P', url: 'u', createdAt: 'c' }
+    const res = pickResume([hp('a', 'actif'), hp('b', 'actif')], new Map([['b', detail({ journal: { number: 1, url: 'u', sessions: [last, { ...last, fait: 'old' }] } })]]))
     expect(res).toEqual({ projectId: 'b', name: 'b', fait: 'F', prochaine: 'P', lastSubject: 's-b', hasJournal: true })
   })
   it('home vide : null', () => {
     expect(pickResume([], new Map())).toBeNull()
   })
   it('journal sans entrée : hasJournal false', () => {
-    const res = pickResume([hp('a', 'actif')], new Map([['a', detail({ journal: { number: 1, url: 'u', last: null } })]]))
+    const res = pickResume([hp('a', 'actif')], new Map([['a', detail({ journal: { number: 1, url: 'u', sessions: [] } })]]))
     expect(res).toEqual({ projectId: 'a', name: 'a', fait: null, prochaine: null, lastSubject: 's-a', hasJournal: false })
   })
 })

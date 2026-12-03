@@ -1,6 +1,6 @@
 import type { Hono } from 'hono'
 import { errorBody } from '../../shared/errors.js'
-import type { GitStatus, LocalProject } from '../../shared/types.js'
+import type { CommitRef, GitStatus, LocalProject } from '../../shared/types.js'
 import type { Deps } from '../app.js'
 import { gitStatus } from '../git/status.js'
 import { scanProjects } from '../projects/scan.js'
@@ -33,6 +33,15 @@ export async function getProject(id: string, deps: Deps): Promise<LocalProject |
   return p
 }
 
+/** Hash complets des commits sur aucune branche distante ; null si le dépôt n'a pas de remote (ou si git échoue). */
+async function unpushedHashes(path: string, deps: Deps): Promise<string[] | null> {
+  const remote = await deps.run('git', ['-C', path, 'remote'])
+  if (remote.code !== 0 || !remote.stdout.trim()) return null
+  const r = await deps.run('git', ['-C', path, 'rev-list', '--max-count=8', 'HEAD', '--not', '--remotes'])
+  if (r.code !== 0) return null
+  return r.stdout.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
+}
+
 export type ProjectWithGit = LocalProject & { git: GitStatus | { error: string } }
 
 export function register(app: Hono, deps: Deps): void {
@@ -57,7 +66,7 @@ export function register(app: Hono, deps: Deps): void {
   app.get('/api/projects/:id/commits', async (c) => {
     const p = await getProject(c.req.param('id'), deps)
     if (!p) return c.json(errorBody('unknownProject'), 404)
-    const r = await deps.run('git', ['-C', p.path, 'log', '-5', '--format=%h%x1f%cI%x1f%s'])
+    const r = await deps.run('git', ['-C', p.path, 'log', '-8', '--format=%h%x1f%cI%x1f%s'])
     if (r.code !== 0) return c.json([])
     const commits = r.stdout
       .split(/\r?\n/)
@@ -67,6 +76,8 @@ export function register(app: Hono, deps: Deps): void {
         return { hash, date, subject: subject ?? '' }
       })
       .filter((x) => x.hash && x.date)
-    return c.json(commits)
+    const unpushed = await unpushedHashes(p.path, deps)
+    const out: CommitRef[] = commits.map((x) => ({ ...x, unpushed: unpushed === null ? null : unpushed.some((h) => h.startsWith(x.hash)) }))
+    return c.json(out)
   })
 }

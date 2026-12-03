@@ -8,9 +8,10 @@ import { Welcome } from './components/Welcome'
 import { DemoBanner } from './components/DemoBanner'
 import { HomePage } from './components/HomePage'
 import { IdeasTabs } from './components/IdeasTabs'
+import { ActionsCard } from './components/ActionsCard'
 import { ProjectHeader } from './components/ProjectHeader'
+import { ProjectThread } from './components/ProjectThread'
 import { SkillsBar } from './components/SkillsBar'
-import { SessionCard } from './components/SessionCard'
 import { Sidebar } from './components/Sidebar'
 import type { ProjectWithGit } from './components/Sidebar'
 import { SprintCard } from './components/SprintCard'
@@ -228,12 +229,15 @@ function Cockpit({ config, onConfigSaved, onRecheck, banner, onBannerClose }: { 
         )}
         {project ? (
           <div className="mx-auto flex max-w-5xl flex-col gap-4">
-            <ProjectHeader key={project.id} owner={config.owner} resumeSkill={config.skills.resume} claudeMissing={claudeMissing} onRecheck={onRecheck} project={project} githubUrl={githubUrl} pushedAt={remote?.pushedAt ?? null} openPrs={detail?.openPrs ?? 0} onRefresh={refresh} onPublished={refresh} />
-            <SkillsBar key={`s${project.id}`} projectId={project.id} claudeMissing={claudeMissing} />
-            <div className="grid items-start gap-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))' }}>
-              <SessionCard key={`sess-${project.id}`} project={project} detail={detail} noRepo={noRepo} error={detailErr} onChanged={changed} />
-              <SprintCard key={`spr-${project.id}`} project={project} detail={detail} noRepo={noRepo} error={detailErr} onChanged={changed} />
+            <ProjectHeader key={project.id} owner={config.owner} claudeMissing={claudeMissing} onRecheck={onRecheck} project={project} githubUrl={githubUrl} pushedAt={remote?.pushedAt ?? null} openPrs={detail?.openPrs ?? 0} onRefresh={refresh} onPublished={refresh} />
+            <div className="project-split">
+              <ProjectThread key={`th-${project.id}`} project={project} detail={detail} noRepo={noRepo} resumeSkill={config.skills.resume} claudeMissing={claudeMissing} detailErr={detailErr} onChanged={changed} />
+              <div className="flex min-w-0 flex-col gap-4">
+                <ActionsCard key={`act-${project.id}`} project={project} detail={detail} githubUrl={githubUrl} error={detailErr} />
+                <SprintCard key={`spr-${project.id}`} project={project} detail={detail} noRepo={noRepo} error={detailErr} onChanged={changed} />
+              </div>
             </div>
+            <SkillsBar key={`s${project.id}`} projectId={project.id} claudeMissing={claudeMissing} />
             <IdeasTabs key={`i${project.id}`} project={project} detail={detail} noRepo={noRepo} error={detailErr} onChanged={changed} />
           </div>
         ) : selected === null ? (

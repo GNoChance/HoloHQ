@@ -53,7 +53,7 @@ export function pickResume(home: HomeProject[], details: Map<string, ProjectDeta
   for (const p of home) {
     const detail = details.get(p.id)
     if (!detail) continue
-    const last = detail.journal?.last ?? null
+    const last = detail.journal?.sessions[0] ?? null
     return { projectId: p.id, name: p.name, fait: last?.fait ?? null, prochaine: last?.prochaine ?? null, lastSubject: p.lastSubject, hasJournal: last != null }
   }
   return null

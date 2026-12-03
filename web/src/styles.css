@@ -271,3 +271,28 @@ input[type='color'] { width: 34px; height: 24px; padding: 0 2px; border: 1px sol
 
 /* Mode démo : pastille fixe en haut au centre (zone libre de l’accueil et des projets), au-dessus du globe, transparente aux clics. */
 .demo-banner { position: fixed; top: 6px; left: 50%; transform: translateX(-50%); z-index: 50; pointer-events: none; font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.25em; color: var(--c2); padding: 2px 6px 2px 9px; border: 1px solid color-mix(in srgb, var(--c2) 50%, transparent); background: color-mix(in srgb, var(--panel-b) 85%, transparent); box-shadow: 0 0 10px color-mix(in srgb, var(--c2) calc(25% * var(--glow)), transparent); }
+
+/* Page projet : « Où j'en suis » à gauche, « À traiter » et le sprint à droite ; une seule colonne sous 900 px. */
+.project-split { display: grid; gap: 16px; align-items: start; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .project-split { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); } }
+/* Fil chronologique : bordure gauche et pastilles ; les éléments plus anciens que le premier sont atténués. */
+.thread { list-style: none; margin: 0 0 0 5px; padding: 0 0 0 16px; border-left: 2px solid color-mix(in srgb, var(--c) 25%, transparent); display: flex; flex-direction: column; gap: 12px; }
+.thread-ev { position: relative; min-width: 0; }
+.thread-ev::before { content: ''; position: absolute; left: -22px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px color-mix(in srgb, var(--c) calc(100% * var(--glow)), transparent); }
+.thread-ev.dim { opacity: 0.78; }
+.thread-ev.dim::before { background: color-mix(in srgb, var(--c) 30%, var(--panel-b)); box-shadow: none; }
+.thread-ev.dim:hover, .thread-ev.dim:focus-within { opacity: 1; }
+.thread-next { color: var(--c2); }
+.thread-active { color: var(--ok); font-family: var(--font-mono); white-space: nowrap; }
+.thread-main { min-width: 0; max-width: 100%; }
+/* Action discrète (↻ Reprendre, Voir plus, + N ▾) : texte cliquable, sans cadre. */
+.thread-act { background: none; border: 0; padding: 0; color: var(--c); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
+.thread-act:hover { color: var(--hi); text-shadow: 0 0 8px color-mix(in srgb, var(--c) calc(100% * var(--glow)), transparent); }
+.thread-act:focus-visible { outline: 2px solid var(--c2); outline-offset: 2px; }
+.thread-act:disabled { opacity: 0.5; cursor: default; text-shadow: none; }
+/* Menu « Nouvelle session ▾ » : dans la couche supérieure (popover), placé sous son bouton par le script. */
+.card.thread-menu { position: fixed; inset: auto; margin: 0; width: 20rem; border: 0; padding: 8px; color: var(--text); overflow: visible; }
+.thread-menu-sep { border-top: 1px solid var(--line); margin: 4px 0; }
+.side-item:disabled { opacity: 0.5; cursor: default; }
+/* « + Nouvelle skill » : bordure pointillée. */
+.btn-dashed { border-style: dashed; background: transparent; color: var(--c); box-shadow: none; }

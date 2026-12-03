@@ -1,22 +1,17 @@
 import { useState } from 'react'
 import { REPO_NAME, suggestRepoName } from '../../../shared/repoName'
-import type { LocalProject, SkillInfo } from '../../../shared/types'
+import type { LocalProject } from '../../../shared/types'
 import { api } from '../api'
 import { ClaudeMissingNote } from './ClaudeMissing'
 import { ConfirmDialog } from './ConfirmDialog'
 import type { ProjectWithGit } from './Sidebar'
 import { useT } from '../i18n/I18n'
-import type { Key } from '../i18n/en'
 import { ago } from '../lib/time'
 import { errorText, fail, notice, noticeText, type Failure, type Notice } from '../i18n/errorText'
 
-const SCOPE_LABEL: Record<SkillInfo['scope'], Key> = { projet: 'project.scopeProject', global: 'project.scopeGlobal', plugin: 'project.scopePlugin' }
-
 interface Props {
   owner: string | null
-  /** Skill lancée par « Ouvrir dans Claude » (config.skills.resume). */
-  resumeSkill: string
-  /** Claude Code absent de la machine : les lancements sont désactivés, avec une explication. */
+  /** Claude Code absent de la machine : la note explicative s'affiche sous l'en-tête. */
   claudeMissing: boolean
   onRecheck: () => Promise<void>
   project: ProjectWithGit
@@ -27,7 +22,7 @@ interface Props {
   onPublished: () => void
 }
 
-export function ProjectHeader({ owner, resumeSkill, claudeMissing, onRecheck, project, githubUrl, pushedAt, openPrs, onRefresh, onPublished }: Props) {
+export function ProjectHeader({ owner, claudeMissing, onRecheck, project, githubUrl, pushedAt, openPrs, onRefresh, onPublished }: Props) {
   const t = useT()
   const [publishing, setPublishing] = useState(false)
   const [pubPublic, setPubPublic] = useState(false)
@@ -49,46 +44,10 @@ export function ProjectHeader({ owner, resumeSkill, claudeMissing, onRecheck, pr
       setPubBusy(false)
     }
   }
-  const [skills, setSkills] = useState<SkillInfo[] | null>(null)
-  const [open, setOpen] = useState(false)
   const [msg, setMsg] = useState<Notice | Failure | null>(null)
   const g = project.git
   const now = new Date()
 
-  async function toggleSkills() {
-    setOpen((o) => !o)
-    if (!skills) {
-      try {
-        setSkills(await api.get<SkillInfo[]>(`/api/projects/${project.id}/skills`))
-      } catch (e) {
-        setMsg(fail(e))
-      }
-    }
-  }
-  async function launch(skill: string) {
-    setOpen(false)
-    try {
-      await api.post(`/api/projects/${project.id}/launch`, { skill })
-      setMsg(notice('project.launched', { skill }))
-    } catch (e) {
-      setMsg(fail(e))
-    }
-  }
-  async function launchResume() {
-    setOpen(false)
-    try {
-      const list = skills ?? (await api.get<SkillInfo[]>(`/api/projects/${project.id}/skills`))
-      setSkills(list)
-      if (!list.some((s) => s.name === resumeSkill)) {
-        setMsg(notice('project.skillNotFound', { skill: resumeSkill }))
-        return
-      }
-    } catch (e) {
-      setMsg(fail(e))
-      return
-    }
-    await launch(resumeSkill)
-  }
   async function vscode() {
     try {
       await api.post(`/api/projects/${project.id}/open-vscode`)
@@ -118,27 +77,6 @@ export function ProjectHeader({ owner, resumeSkill, claudeMissing, onRecheck, pr
         </div>
       </div>
       <div className="relative flex gap-2">
-        <div className="flex">
-          <button className="btn btn-primary" style={{ borderTopRightRadius: 0, borderBottomRightRadius: 0 }} onClick={launchResume} disabled={claudeMissing} title={claudeMissing ? t('claude.missingTip') : t('project.launchWith', { skill: resumeSkill })}>{t('project.openInClaude')}</button>
-          <button className="btn btn-primary" style={{ borderTopLeftRadius: 0, borderBottomLeftRadius: 0, borderLeft: '1px solid color-mix(in srgb, var(--bg) 66.67%, transparent)' }} onClick={toggleSkills} disabled={claudeMissing} aria-label={t('project.pickSkill')} title={claudeMissing ? t('claude.missingTip') : t('project.pickSkill')}>▾</button>
-        </div>
-        {open && !claudeMissing && (
-          <div className="absolute right-0 top-full z-10 mt-1 w-64">
-            {/* Le défilement vit dans le div intérieur : le fond (::before de .card) reste en place. */}
-            <div className="card popover" style={{ padding: 8 }}>
-              <div className="flex max-h-72 flex-col gap-1 overflow-y-auto">
-                {!skills && <div className="skeleton" />}
-                {skills?.map((s) => (
-                  <button key={s.name} className="side-item" title={s.description} onClick={() => launch(s.name)}>
-                    <span>/{s.name}</span>
-                    <span className="muted text-xs">{t(SCOPE_LABEL[s.scope])}</span>
-                  </button>
-                ))}
-                {skills?.length === 0 && <div className="muted text-xs">{t('project.noSkills')}</div>}
-              </div>
-            </div>
-          </div>
-        )}
         <button className="btn" onClick={vscode}>VS Code</button>
         {githubUrl && (
           <a className="btn" href={githubUrl} target="_blank" rel="noreferrer">GitHub ↗</a>

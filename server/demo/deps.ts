@@ -2,6 +2,7 @@
 import type { Lang } from '../../shared/types.js'
 import type { Deps } from '../app.js'
 import { demoConfig, DEMO_PORT } from './config.js'
+import { DEMO_PROJECTS, daysAgoIso, demoPath } from './data.js'
 import { demoRun, type DemoRun } from './run.js'
 import { demoScan, demoSkills } from './scan.js'
 
@@ -20,6 +21,17 @@ export function demoDeps(opts: { lang: Lang; port?: number; dev?: boolean; now?:
     now,
     scan: demoScan,
     listSkills: demoSkills,
+    conversations: async (path) => ({
+      readable: true,
+      items: (DEMO_PROJECTS.find((p) => demoPath(p.name) === path)?.conversations ?? []).map((c) => ({
+        id: c.id,
+        title: c.title,
+        updatedAt: daysAgoIso(now(), c.daysAgo),
+        branch: c.branch,
+        lastPrompt: c.lastPrompt,
+        active: false,
+      })),
+    }),
     // Jamais atteint : toute écriture (lancement, éditeur, nouveau projet) est refusée avant (middleware demoMode).
     spawnDetached: () => {},
   }

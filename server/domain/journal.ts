@@ -6,14 +6,14 @@ function field(body: string, label: string): string {
 }
 
 /** Lit un commentaire de session ; hors format → texte brut dans `fait`. */
-export function parseJournalComment(body: string, url: string): SessionEntry {
+export function parseJournalComment(body: string, url: string, createdAt: string): SessionEntry {
   const text = body.replace(/\r\n/g, '\n')
   const date = text.match(/^##\s*Session(?: du)? (\d{4}-\d{2}-\d{2})/m)?.[1] ?? ''
   const fait = field(text, 'Fait|Done')
   const reste = field(text, 'Reste|Left')
   const prochaine = field(text, 'Prochaine étape|Next')
-  if (!date && !fait && !reste && !prochaine) return { date: '', fait: text.trim(), reste: '', prochaine: '', url }
-  return { date, fait, reste, prochaine, url }
+  if (!date && !fait && !reste && !prochaine) return { date: '', fait: text.trim(), reste: '', prochaine: '', url, createdAt }
+  return { date, fait, reste, prochaine, url, createdAt }
 }
 
 const TEMPLATES: Record<Lang, string> = {

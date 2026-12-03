@@ -22,9 +22,9 @@ Tout tourne sur votre machine et lit via `git` et `gh`. Il ne parle qu'à GitHub
 
 - **Globe des projets.** Vos projets tournent sur des orbites selon l'activité : actif (7 jours au plus), récent (7 à 30 jours), en veille (plus de 30 jours). Les plus récents pulsent. Repli sur des orbites SVG sans WebGL.
 - **Reprendre, Échéances, À traiter.** Le dernier projet travaillé, les jalons ouverts, et ce qui vous attend : PR à relire, fichiers non commités, journal manquant.
-- **Page projet.** La dernière session du journal et un anneau de progression du sprint.
+- **Page projet.** Un fil « Où j’en suis » qui mêle vos dernières conversations Claude Code, les dernières sessions du journal et les commits récents (avec des pastilles « non poussé »), une carte « À traiter » (PR ouvertes avec leur titre, commits non poussés, fichiers modifiés, bugs ouverts) et une carte sprint compacte.
 - **Carte des idées.** Une matrice impact/effort de vos idées.
-- **Un clic pour reprendre.** Les boutons « Ouvrir dans Claude » lancent Claude Code sur le projet.
+- **Un clic pour reprendre.** « Continuer » rouvre la dernière conversation exacte avec `claude --resume`, et ignore celle qui semble ouverte dans un autre terminal (écrite il y a moins de 2 minutes, affichée « en cours », avec confirmation). Un menu « Nouvelle session » propose la dernière conversation, une nouvelle avec la skill de reprise, ou toutes les skills. « + Nouvelle skill » ouvre Claude avec une consigne intégrée pour suggérer et créer des skills pour le projet.
 - **Skills du plugin.** `/holohq:catch-up`, `/holohq:wrap-up` et `/holohq:kickoff` gardent le journal et le plan dans GitHub.
 - **Thèmes.** Holo, Mars, Terminal, Nebula, Day, ou le vôtre, avec un réglage d'effets complets ou discrets.
 - **Anglais et français.**
@@ -114,6 +114,7 @@ Le démarrage automatique (`holohq autostart on`) utilise une tâche planifiée 
 
 - Un serveur local lié à `127.0.0.1` uniquement, avec contrôle des en-têtes Host et Origin.
 - Il lit via `git` et `gh`. Il ne parle qu'à GitHub, avec votre propre connexion `gh`, et n'a aucune télémétrie.
+- L'historique des conversations est lu en local dans les fichiers de Claude Code (`~/.claude/projects`, ou `$CLAUDE_CONFIG_DIR/projects`) et n'est envoyé nulle part.
 - Il n'écrit sur GitHub que sur action explicite.
 - Les skills du plugin n'ont besoin que de `git` et `gh` ; ils demandent avant de créer quoi que ce soit.
 

@@ -6,6 +6,7 @@ import { serve } from '@hono/node-server'
 import { realAutostartDeps, runAutostart } from './autostartRun.js'
 import { createApp, type Deps } from './app.js'
 import { openBrowser } from './browser.js'
+import { claudeProjectsRoot, createHistoryReader } from './claude/history.js'
 import { configPath, loadConfig, localeLang, portFromEnv } from './config.js'
 import { DEMO_PORT } from './demo/config.js'
 import { demoDeps } from './demo/deps.js'
@@ -76,11 +77,14 @@ function realDepsFor(opts: StartOptions, port: number): Deps {
     locale: Intl.DateTimeFormat().resolvedOptions().locale,
   })
   if (configError) log(`Unreadable config, using defaults : ${configError}`)
+  const now = () => new Date()
   return {
     config,
     setup: { file, firstRun, configError },
     run,
-    now: () => new Date(),
+    now,
+    // Un seul lecteur par processus : il garde un cache par fichier.
+    conversations: createHistoryReader({ root: claudeProjectsRoot(process.env, homedir()), platform: process.platform, now }),
     spawnDetached: (cmd, args, cwd) => {
       const child = spawn(cmd, args, { cwd, detached: true, stdio: 'ignore', windowsHide: false })
       child.on('error', (e) => log(`Launch failed (${cmd}): ${e.message}`))

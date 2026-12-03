@@ -26,6 +26,7 @@ export interface DemoSprint {
   issues: Array<{ title: string; closed: boolean; labels?: string[] }>
 }
 export interface DemoSession { daysAgo: number; done: string; left: string; next: string }
+export interface DemoConversation { id: string; title: string; daysAgo: number; branch: string; lastPrompt: string }
 export interface DemoProject {
   name: string
   /** Dépôt GitHub `holohq-demo/<name>` ; false : projet local seulement. */
@@ -44,6 +45,8 @@ export interface DemoProject {
   ideas?: DemoIdea[]
   /** Dernière session du journal ; absent : pas de journal. */
   journal?: DemoSession
+  /** Conversations Claude Code fictives (jamais `active` : toujours bien dans le passé). */
+  conversations?: DemoConversation[]
   /** Skills propres au projet (`.claude/skills`). */
   skills?: Array<{ name: string; description: string }>
 }
@@ -56,6 +59,10 @@ export const DEMO_PROJECTS: DemoProject[] = [
     modified: 2,
     untracked: 1,
     ahead: 1,
+    conversations: [
+      { id: '3f1c9a52-7d4e-4b8a-9c21-5e6d0a1b7f30', title: 'Sync queue design', daysAgo: 2.5, branch: 'feat/offline-sync', lastPrompt: 'How should the queue replay failed writes?' },
+      { id: 'b7e4d608-12a9-4c35-8f7b-0d93a6c2e514', title: 'Fix note ordering', daysAgo: 6, branch: 'main', lastPrompt: 'Notes jump around after a sync, why?' },
+    ],
     commits: [
       [0.08, 'feat: persist the offline queue in IndexedDB'],
       [0.9, 'feat: conflict banner on reconnect'],
@@ -102,7 +109,13 @@ export const DEMO_PROJECTS: DemoProject[] = [
     branch: 'main',
     modified: 0,
     untracked: 0,
-    ahead: 0,
+    // Projet de la capture `docs/assets/project.png` : conversations, un commit non poussé et des PR ouvertes.
+    ahead: 1,
+    conversations: [
+      { id: '8a2d5c17-4e9b-4f06-b3a1-6c7e9d0f2b48', title: 'GIF export pipeline', daysAgo: 0.4, branch: 'main', lastPrompt: 'Can the GIF encoder reuse the sprite sheet palette?' },
+      { id: 'c94e1f03-5b2a-4d78-8e6c-1a0b3d7f9e25', title: 'Crash on empty frames', daysAgo: 1.6, branch: 'main', lastPrompt: 'Export fails when a frame has no pixels, find why' },
+      { id: '5d7b0e29-a1c4-4f83-9d52-e8f61b3c0a97', title: 'Onion skin opacity', daysAgo: 3.1, branch: 'main', lastPrompt: 'Make the previous frame fade to 30 percent' },
+    ],
     commits: [
       [1.5, 'feat: export sprites as a sheet'],
       [2.2, 'feat: onion skin for the previous frame'],
@@ -110,6 +123,7 @@ export const DEMO_PROJECTS: DemoProject[] = [
       [5.3, 'chore: bump the canvas library'],
       [8.0, 'feat: frame timeline'],
     ],
+    openPrs: 2,
     bugs: 2,
     sprint: {
       title: 'v0.9: Export',

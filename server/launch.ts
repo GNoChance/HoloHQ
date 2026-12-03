@@ -26,15 +26,34 @@ function checkCmdPath(path: string): Refused | null {
   return CMD_META.test(path) ? errorBody('pathCmdMeta') : null
 }
 
-/** Lance `claude /<skill>` dans un nouveau terminal, dans le dossier du projet. Arguments séparés, jamais de chaîne shell (sauf l'AppleScript, échappé). */
-export function claudeLaunch(projectPath: string, skill: string, ctx: LaunchCtx): Launch | Refused {
-  if (!SKILL_NAME.test(skill)) return errorBody('skillInvalid')
+/** UUID strict d'une conversation Claude Code : jamais pris pour une option, ni un chemin. */
+export const SESSION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+/** Caractères refusés dans une consigne : métacaractères de cmd.exe, `;` (séparateur de Windows Terminal), `\`, retours à la ligne. */
+const PROMPT_META = /[&|<>^%!";\\\r\n]/
+
+/** Ce que `claude` doit faire : lancer une skill, reprendre une conversation, continuer la dernière, ou démarrer sur une consigne. */
+export type ClaudeWhat = { skill: string } | { resume: string } | { continue: true } | { prompt: string }
+
+/** Lance `claude` dans un nouveau terminal, dans le dossier du projet. Arguments séparés, jamais de chaîne shell (sauf l'AppleScript, échappé). */
+export function claudeLaunch(projectPath: string, what: ClaudeWhat, ctx: LaunchCtx): Launch | Refused {
+  let claudeArgs: string[]
+  if ('skill' in what) {
+    if (!SKILL_NAME.test(what.skill)) return errorBody('skillInvalid')
+    claudeArgs = ['/' + what.skill]
+  } else if ('resume' in what) {
+    if (!SESSION_ID.test(what.resume)) return errorBody('sessionIdInvalid')
+    claudeArgs = ['--resume', what.resume]
+  } else if ('continue' in what) {
+    claudeArgs = ['--continue']
+  } else {
+    if (PROMPT_META.test(what.prompt)) return errorBody('promptInvalid')
+    claudeArgs = [what.prompt]
+  }
   const bad = checkPath(projectPath)
   if (bad) return bad
-  const slash = '/' + skill
-  if (ctx.platform === 'win32') return windows(projectPath, slash, ctx)
-  if (ctx.platform === 'darwin') return mac(projectPath, slash, ctx)
-  return linux(projectPath, slash, ctx)
+  if (ctx.platform === 'win32') return windows(projectPath, claudeArgs, ctx)
+  if (ctx.platform === 'darwin') return mac(projectPath, claudeArgs, ctx)
+  return linux(projectPath, claudeArgs, ctx)
 }
 
 /**
@@ -44,15 +63,15 @@ export function claudeLaunch(projectPath: string, skill: string, ctx: LaunchCtx)
  */
 const NO_CWD_SEARCH = ['set', 'NoDefaultCurrentDirectoryInExePath=1&&']
 
-function windows(path: string, slash: string, ctx: LaunchCtx): Launch | Refused {
+function windows(path: string, claudeArgs: string[], ctx: LaunchCtx): Launch | Refused {
   if (path.includes(';')) return errorBody('pathSemicolon')
   // wt.exe ne transmet pas l'environnement du serveur : la variable est posée dans la console elle-même.
-  if (ctx.terminal === 'wt' || ctx.has('wt.exe')) return { cmd: 'wt.exe', args: ['-d', path, 'cmd.exe', '/k', ...NO_CWD_SEARCH, 'claude', slash] }
+  if (ctx.terminal === 'wt' || ctx.has('wt.exe')) return { cmd: 'wt.exe', args: ['-d', path, 'cmd.exe', '/k', ...NO_CWD_SEARCH, 'claude', ...claudeArgs] }
   // Repli : `start` ouvre une nouvelle console ; ici le chemin est relu par cmd.exe. La variable est posée
   // avant `start` (sinon le `&&` serait lu par ce premier cmd) et héritée par la nouvelle console.
   const bad = checkCmdPath(path)
   if (bad) return bad
-  return { cmd: 'cmd.exe', args: ['/c', ...NO_CWD_SEARCH, 'start', '""', '/D', path, 'cmd.exe', '/k', 'claude', slash] }
+  return { cmd: 'cmd.exe', args: ['/c', ...NO_CWD_SEARCH, 'start', '""', '/D', path, 'cmd.exe', '/k', 'claude', ...claudeArgs] }
 }
 
 /** Protège pour sh : entre apostrophes, chaque `'` devient `'\''`. */
@@ -60,11 +79,14 @@ const shellQuote = (s: string): string => `'${s.replace(/'/g, `'\\''`)}'`
 /** Protège pour une chaîne AppleScript : `\` puis `"`. */
 const appleQuote = (s: string): string => `"${s.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`
 
-function mac(path: string, slash: string, ctx: LaunchCtx): Launch | Refused {
+/** Argument sans caractère spécial pour sh : laissé tel quel (`--resume`, `/skill`) ; sinon protégé par `shellQuote`. */
+const shellArg = (s: string): string => (/^[A-Za-z0-9_.\/:=-]+$/.test(s) ? s : shellQuote(s))
+
+function mac(path: string, claudeArgs: string[], ctx: LaunchCtx): Launch | Refused {
   // La commande est tapée dans le shell de l'utilisateur ; sous fish, \' et \\ restent des échappements
   // entre apostrophes : une barre oblique inverse pourrait faire sortir le chemin de ses apostrophes.
   if (path.includes('\\')) return errorBody('pathBackslash')
-  const command = appleQuote(`cd ${shellQuote(path)} && claude ${slash}`)
+  const command = appleQuote(`cd ${shellQuote(path)} && claude ${claudeArgs.map(shellArg).join(' ')}`)
   const script =
     ctx.terminal?.toLowerCase() === 'iterm'
       ? [
@@ -80,25 +102,25 @@ function mac(path: string, slash: string, ctx: LaunchCtx): Launch | Refused {
 
 const LINUX_TERMINALS = ['x-terminal-emulator', 'gnome-terminal', 'konsole', 'xfce4-terminal', 'kitty', 'alacritty']
 
-function linux(path: string, slash: string, ctx: LaunchCtx): Launch | Refused {
+function linux(path: string, claudeArgs: string[], ctx: LaunchCtx): Launch | Refused {
   // Terminal choisi dans les réglages mais absent : on le dit au lieu d'un lancement qui échoue sans bruit.
   if (ctx.terminal && !ctx.has(ctx.terminal)) return errorBody('terminalNotFound', { terminal: ctx.terminal })
   const term = ctx.terminal || ctx.env.TERMINAL || LINUX_TERMINALS.find((t) => ctx.has(t))
   if (!term) return errorBody('noTerminal')
   switch (posix.basename(term)) {
     case 'gnome-terminal':
-      return { cmd: term, args: ['--working-directory', path, '--', 'claude', slash] }
+      return { cmd: term, args: ['--working-directory', path, '--', 'claude', ...claudeArgs] }
     case 'konsole':
-      return { cmd: term, args: ['--workdir', path, '-e', 'claude', slash] }
+      return { cmd: term, args: ['--workdir', path, '-e', 'claude', ...claudeArgs] }
     case 'xfce4-terminal':
-      return { cmd: term, args: ['--working-directory', path, '-x', 'claude', slash] }
+      return { cmd: term, args: ['--working-directory', path, '-x', 'claude', ...claudeArgs] }
     case 'kitty':
-      return { cmd: term, args: ['--directory', path, 'claude', slash] }
+      return { cmd: term, args: ['--directory', path, 'claude', ...claudeArgs] }
     case 'alacritty':
-      return { cmd: term, args: ['--working-directory', path, '-e', 'claude', slash] }
+      return { cmd: term, args: ['--working-directory', path, '-e', 'claude', ...claudeArgs] }
     default:
       // Le chemin est un argument positionnel ($1), jamais interpolé dans la chaîne -c.
-      return { cmd: term, args: ['-e', 'sh', '-c', 'cd "$1" && exec claude "$2"', 'sh', path, slash] }
+      return { cmd: term, args: ['-e', 'sh', '-c', 'cd "$1" && shift && exec claude "$@"', 'sh', path, ...claudeArgs] }
   }
 }
 

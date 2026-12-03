@@ -29,8 +29,8 @@ const repoList = (archived = false) => ({ data: { repositoryOwner: { repositorie
 ] } } } })
 const detailMain = { data: { repository: {
   milestones: { nodes: [{ number: 3, title: 'Brique 2', dueOn: '2026-12-10T00:00:00Z', createdAt: '2026-11-01T00:00:00Z', open: { totalCount: 2 }, closed: { totalCount: 5 } }] },
-  ideas: { nodes: [] }, bugs: { totalCount: 0 }, pullRequests: { totalCount: 9 },
-  journal: { nodes: [{ number: 9, url: 'ju', comments: { nodes: [{ body: 'bossé sur le menu', url: 'cu' }] } }] },
+  ideas: { nodes: [] }, bugs: { totalCount: 0 }, pullRequests: { totalCount: 9, nodes: [] },
+  journal: { nodes: [{ number: 9, url: 'ju', comments: { nodes: [{ body: 'bossé sur le menu', url: 'cu', createdAt: '2026-12-01T10:00:00Z' }] } }] },
   label: { name: 'journal' },
 } } }
 const sprint = { data: { repository: { milestone: { issues: { nodes: [] } } } } }

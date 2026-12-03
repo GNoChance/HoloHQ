@@ -3,9 +3,12 @@ import type { ProjectDetail } from '../../../shared/types'
 import { api } from '../api'
 import type { ProjectWithGit } from './Sidebar'
 import { SprintRing } from './SprintRing'
-import { fmtDate } from './SessionCard'
 import { useLang, useT } from '../i18n/I18n'
 import { errorText, fail, type Failure } from '../i18n/errorText'
+import { fmtDate } from '../lib/time'
+
+/** Tickets ouverts montrés en mode compact. */
+const COMPACT = 3
 
 interface Props {
   project: ProjectWithGit
@@ -23,6 +26,8 @@ export function SprintCard({ project, detail, noRepo, error, onChanged }: Props)
   const [due, setDue] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<Failure | null>(null)
+  // Compact par défaut : l'anneau et les 3 prochains tickets ouverts ; « + N ▾ » déplie la liste complète.
+  const [expanded, setExpanded] = useState(false)
 
   async function create() {
     if (!title.trim()) return
@@ -49,24 +54,31 @@ export function SprintCard({ project, detail, noRepo, error, onChanged }: Props)
   else if (s) {
     const total = s.open + s.closed
     heading = t('sprint.titleNamed', { title: s.title, closed: s.closed, total })
+    const compact = s.issues.filter((i) => i.state === 'OPEN').slice(0, COMPACT)
+    const shown = expanded ? s.issues : compact
     body = (
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-4">
         <SprintRing closed={s.closed} total={total} />
         <ul className="m-0 flex min-w-0 flex-1 list-none flex-col gap-1 p-0">
-          {s.issues.map((i) => (
+          {shown.map((i) => (
             <li key={i.number} className="truncate">
               {i.state === 'CLOSED' ? '☑' : '☐'}{' '}
               <a href={i.url} target="_blank" rel="noreferrer" style={i.state === 'CLOSED' ? { opacity: 0.6 } : undefined}>#{i.number}</a> {i.title}
             </li>
           ))}
           {s.issues.length === 0 && <li className="muted">{t('sprint.noIssues')}</li>}
+          {s.issues.length > compact.length && (
+            <li>
+              <button className="thread-act" aria-expanded={expanded} onClick={() => setExpanded((x) => !x)}>
+                {expanded ? t('sprint.less') : t('sprint.more', { count: s.issues.length - compact.length })}
+              </button>
+            </li>
+          )}
         </ul>
         </div>
-        <div className="muted text-xs">
-          {t('sprint.openBugs', { count: detail!.openBugs })}
-          {s.dueOn ? ` · ${t('sprint.due', { date: fmtDate(s.dueOn, lang) })}` : ''}
-        </div>
+        {/* Les bugs ouverts sont comptés dans « À traiter ». */}
+        {s.dueOn && <div className="muted text-xs">{t('sprint.due', { date: fmtDate(s.dueOn, lang) })}</div>}
       </div>
     )
   } else if (noRepo) {

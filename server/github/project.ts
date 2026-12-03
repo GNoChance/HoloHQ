@@ -11,8 +11,8 @@ const QUERY = `query($owner: String!, $name: String!) { repository(owner: $owner
   milestones(states: OPEN, first: 20) { nodes { number title dueOn createdAt open: issues(states: OPEN) { totalCount } closed: issues(states: CLOSED) { totalCount } } }
   ideas: issues(states: OPEN, labels: ["idée", "idea"], first: 100) { nodes { ${ISSUE} } }
   bugs: issues(states: OPEN, labels: ["bug"]) { totalCount }
-  pullRequests(states: OPEN) { totalCount }
-  journal: issues(states: OPEN, labels: ["journal"], first: 1) { nodes { number url comments(last: 1) { nodes { body url } } } }
+  pullRequests(states: OPEN, first: 5, orderBy: {field: CREATED_AT, direction: DESC}) { totalCount nodes { number title url isDraft author { login } } }
+  journal: issues(states: OPEN, labels: ["journal"], first: 1) { nodes { number url comments(last: 3) { nodes { body url createdAt } } } }
   label(name: "journal") { name }
 } }`
 
@@ -33,8 +33,8 @@ interface Data {
     milestones: { nodes: Array<{ number: number; title: string; dueOn: string | null; createdAt: string; open: { totalCount: number }; closed: { totalCount: number } }> }
     ideas: { nodes: RawIssue[] }
     bugs: { totalCount: number }
-    pullRequests: { totalCount: number }
-    journal: { nodes: Array<{ number: number; url: string; comments: { nodes: Array<{ body: string; url: string }> } }> }
+    pullRequests: { totalCount: number; nodes: Array<{ number: number; title: string; url: string; isDraft: boolean; author: { login: string } | null }> }
+    journal: { nodes: Array<{ number: number; url: string; comments: { nodes: Array<{ body: string; url: string; createdAt: string }> } }> }
     label: { name: string } | null
   } | null
 }
@@ -55,7 +55,7 @@ export async function fetchProjectDetail(run: Run, repo: RepoRef): Promise<Proje
   const vars = { owner: repo.owner, name: repo.name }
   const data = await ghGraphql<Data>(run, QUERY, vars)
   const r = data.repository
-  if (!r) return { sprint: null, ideas: [], openBugs: 0, openPrs: 0, journal: null, hasConvention: false }
+  if (!r) return { sprint: null, ideas: [], openBugs: 0, openPrs: 0, prs: [], journal: null, hasConvention: false }
   const milestones: Milestone[] = r.milestones.nodes.map((m) => ({
     number: m.number,
     title: m.title,
@@ -72,13 +72,15 @@ export async function fetchProjectDetail(run: Run, repo: RepoRef): Promise<Proje
   }
   const ideas: Idea[] = r.ideas.nodes.map((n) => classifyIdea(toIssue(n)))
   const j = r.journal.nodes[0]
-  const lastComment = j?.comments.nodes[0]
+  // GitHub renvoie les commentaires du plus ancien au plus récent : on inverse.
+  const sessions = (j?.comments.nodes ?? []).map((c) => parseJournalComment(c.body, c.url, c.createdAt)).reverse()
   return {
     sprint,
     ideas,
     openBugs: r.bugs.totalCount,
     openPrs: r.pullRequests.totalCount,
-    journal: j ? { number: j.number, url: j.url, last: lastComment ? parseJournalComment(lastComment.body, lastComment.url) : null } : null,
+    prs: r.pullRequests.nodes.map((n) => ({ number: n.number, title: n.title, url: n.url, isDraft: n.isDraft, author: n.author?.login ?? null })),
+    journal: j ? { number: j.number, url: j.url, sessions } : null,
     hasConvention: r.label !== null,
   }
 }

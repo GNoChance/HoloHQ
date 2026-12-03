@@ -22,9 +22,9 @@ It runs on your machine and reads through `git` and `gh`. It talks only to GitHu
 
 - **Project globe.** Your projects orbit by activity: active (7 days or less), recent (7 to 30 days), dormant (over 30 days). The most recent ones pulse. Falls back to SVG orbits without WebGL.
 - **Resume, Deadlines, To do.** The last project you worked on, open milestones, and what needs you: PRs to review, uncommitted files, missing journal.
-- **Project page.** The last session from the journal and a sprint progress ring.
+- **Project page.** A "Where I am" thread mixing your latest Claude Code conversations, the last journal sessions and recent commits (with "unpushed" badges), a "To handle" card (open PRs with titles, unpushed commits, modified files, open bugs) and a compact sprint card.
 - **Ideas map.** An impact/effort matrix of your ideas.
-- **One click to resume.** "Open in Claude" buttons launch Claude Code on the project.
+- **One click to resume.** "Continue" reopens the exact last conversation with `claude --resume`, and skips one that looks open in another terminal (written in the last 2 minutes, shown as "in progress", with a confirmation). A "New session" menu offers the last conversation, a new one with the resume skill, or any skill. "+ New skill" opens Claude with a built-in prompt to suggest and create skills for the project.
 - **Plugin skills.** `/holohq:catch-up`, `/holohq:wrap-up` and `/holohq:kickoff` keep the journal and plan in GitHub.
 - **Themes.** Holo, Mars, Terminal, Nebula, Day, or your own, with a full/subtle effects switch.
 - **English and French.**
@@ -114,6 +114,7 @@ Autostart (`holohq autostart on`) uses a scheduled task on Windows, a LaunchAgen
 
 - A local server bound to `127.0.0.1` only, with Host and Origin checks.
 - It reads through `git` and `gh`. It talks only to GitHub, through your own `gh` login, and has no telemetry.
+- Conversation history is read locally from Claude Code's own files (`~/.claude/projects`, or `$CLAUDE_CONFIG_DIR/projects`) and never sent anywhere.
 - It writes to GitHub only on an explicit action.
 - The plugin skills need only `git` and `gh`; they ask before creating anything.
 

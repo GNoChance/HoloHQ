@@ -109,7 +109,7 @@ describe('mode démo : contenu de l’accueil', () => {
     })
   }
 
-  it('quelques projets sans dépôt GitHub, 2 ou 3 PR ouvertes au total', async () => {
+  it('quelques projets sans dépôt GitHub, 2 à 5 PR ouvertes au total', async () => {
     const projects = await demoScan()
     expect(projects.filter((p) => p.repo === null).length).toBeGreaterThan(0)
     expect(projects.every((p) => p.repo === null || p.repo.owner === 'holohq-demo')).toBe(true)
@@ -117,7 +117,58 @@ describe('mode démo : contenu de l’accueil', () => {
     const remotes = (await get<Array<{ openPrs: number }>>('/api/remotes?all=1')).body
     const prs = remotes.reduce((n, r) => n + r.openPrs, 0)
     expect(prs).toBeGreaterThanOrEqual(2)
-    expect(prs).toBeLessThanOrEqual(3)
+    expect(prs).toBeLessThanOrEqual(5)
+  })
+})
+
+describe('mode démo : détail GitHub', () => {
+  it('demo detail has prs and sessions', async () => {
+    const { get } = demoApp()
+    const projects = (await get<ProjectWithGit[]>('/api/projects')).body
+    let withPrs = 0
+    let withSessions = 0
+    for (const p of projects) {
+      const d = (await get<ProjectDetail | { detail: null }>(`/api/projects/${p.id}/detail`)).body
+      if (!('prs' in d)) continue
+      expect(d.prs.length).toBe(Math.min(d.openPrs, 5))
+      for (const pr of d.prs) expect(pr).toMatchObject({ number: expect.any(Number), title: expect.any(String), isDraft: expect.any(Boolean) })
+      if (d.prs.length) withPrs++
+      if (d.journal && d.journal.sessions.length) {
+        withSessions++
+        const times = d.journal.sessions.map((s) => Date.parse(s.createdAt))
+        expect(times.every((t) => !Number.isNaN(t))).toBe(true)
+        expect([...times].sort((a, b) => b - a)).toEqual(times)
+      }
+    }
+    expect(withPrs).toBeGreaterThan(0)
+    expect(withSessions).toBeGreaterThan(0)
+  })
+})
+
+describe('mode démo : conversations et commits', () => {
+  it('demo conversations are listed', async () => {
+    const { get } = demoApp()
+    const projects = (await get<ProjectWithGit[]>('/api/projects')).body
+    const counts = await Promise.all(projects.map(async (p) => (await get<{ readable: boolean; items: Array<{ active: boolean }> }>(`/api/projects/${p.id}/conversations`)).body))
+    const withTwo = counts.filter((c) => c.readable && c.items.length === 2)
+    expect(withTwo.length).toBeGreaterThanOrEqual(1)
+    expect(withTwo.every((c) => c.items.every((i) => !i.active))).toBe(true)
+  })
+  it('unpushed commits match each project ahead', async () => {
+    const { get } = demoApp()
+    for (const p of (await get<ProjectWithGit[]>('/api/projects')).body) {
+      const commits = (await get<Array<{ unpushed: boolean | null }>>(`/api/projects/${p.id}/commits`)).body
+      const ahead = 'ahead' in p.git ? p.git.ahead : null
+      if (!p.repo) expect(commits.every((c) => c.unpushed === null), p.name).toBe(true)
+      else expect(commits.filter((c) => c.unpushed).length, p.name).toBe(Math.min(ahead ?? commits.length, commits.length))
+    }
+  })
+  it('demo launch of a resume is still 403', async () => {
+    const { app, get } = demoApp()
+    const id = (await get<ProjectWithGit[]>('/api/projects')).body[0].id
+    for (const body of [{ resume: 'b7e4d608-12a9-4c35-8f7b-0d93a6c2e514' }, { continue: true }, { newSkill: true }]) {
+      expect((await app.request(`/api/projects/${id}/launch`, { method: 'POST', headers: POST_HEADERS, body: JSON.stringify(body) })).status).toBe(403)
+    }
   })
 })
 

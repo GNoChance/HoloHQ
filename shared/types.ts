@@ -12,13 +12,15 @@ export type Effort = 'S' | 'M' | 'L'
 export type Impact = 'high' | 'medium' | 'low'
 export type Quadrant = 'tout-de-suite' | 'gros-chantiers' | 'bonus' | 'a-oublier' | 'a-classer'
 export interface Idea extends IssueRef { theme: string; effort: Effort | null; impact: Impact | null; quadrant: Quadrant }
-export interface SessionEntry { date: string; fait: string; reste: string; prochaine: string; url: string }
+export interface SessionEntry { date: string; fait: string; reste: string; prochaine: string; url: string; createdAt: string }
+export interface PullRequestRef { number: number; title: string; url: string; isDraft: boolean; author: string | null }
 export interface ProjectDetail {
   sprint: (Milestone & { issues: IssueRef[] }) | null
   ideas: Idea[]
   openBugs: number
   openPrs: number
-  journal: { number: number; url: string; last: SessionEntry | null } | null
+  prs: PullRequestRef[]
+  journal: { number: number; url: string; sessions: SessionEntry[] } | null
   hasConvention: boolean
 }
 export interface SkillInfo { name: string; description: string; scope: 'projet' | 'global' | 'plugin' }
@@ -49,3 +51,10 @@ export interface ConfigInfo {
   /** Mode démo : données fictives, écritures refusées (code `demoMode`). */
   demo: boolean
 }
+
+/** Un commit récent ; `unpushed` : sur aucune branche distante (null : dépôt sans remote, inconnu). */
+export interface CommitRef { hash: string; date: string; subject: string; unpushed: boolean | null }
+
+/** Une conversation Claude Code locale, rattachée à un projet. `title: null` : afficher « Sans titre ». */
+export interface ClaudeConversation { id: string; title: string | null; updatedAt: string; branch: string | null; lastPrompt: string | null; active: boolean }
+export type ConversationsResult = { readable: true; items: ClaudeConversation[] } | { readable: false }

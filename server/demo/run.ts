@@ -13,6 +13,8 @@ export type DemoRun = Run & { misses: string[] }
 const EN = LABEL_SETS.en
 /** Format des `git log` du serveur (git/status.ts, routes/projects.ts). */
 const LOG_FORMAT = '--format=%h%x1f%cI%x1f%s'
+/** Hash complet (40 caractères) d'un faux commit : le court en préfixe, comme dans un vrai dépôt. */
+const fullHash = (p: DemoProject, i: number): string => fakeHash(`${p.name}:${i}`).padEnd(40, '0')
 const FILES = ['src/index.ts', 'src/app.ts', 'README.md', 'src/styles.css', 'package.json']
 
 const ok = (stdout = ''): Out => ({ stdout, stderr: '', code: 0 })
@@ -94,7 +96,30 @@ function journalBody(p: DemoProject, now: Date): string {
   return `## Session ${daysAgoIso(now, j.daysAgo).slice(0, 10)}\n**Done:** ${j.done}\n**Left:** ${j.left}\n**Next:** ${j.next}`
 }
 
+const PR_TITLES = ['Add dark theme toggle', 'Fix crash on empty save file', 'Refactor input handling', 'Update dependencies', 'Improve onboarding copy']
+/** PR ouvertes fictives, de la plus récente à la plus ancienne (un brouillon, un auteur absent). */
+const demoPrs = (p: DemoProject, now: Date) =>
+  Array.from({ length: Math.min(p.openPrs ?? 0, 5) }, (_, i) => ({
+    number: 40 - i,
+    title: PR_TITLES[i % PR_TITLES.length],
+    url: `https://github.com/${DEMO_OWNER}/${p.name}/pull/${40 - i}`,
+    isDraft: i === 1,
+    author: i === 2 ? null : { login: i % 2 === 0 ? 'demo-dev' : 'demo-helper' },
+    createdAt: daysAgoIso(now, i + 1),
+  }))
+/** Commentaires du journal, du plus ancien au plus récent (ordre de GitHub) : deux sessions antérieures fictives, puis la dernière. */
+function journalComments(p: DemoProject, n: number, now: Date) {
+  const j = p.journal!
+  const older = [j.daysAgo + 14, j.daysAgo + 7].map((d, i) => ({
+    body: `## Session ${daysAgoIso(now, d).slice(0, 10)}\n**Done:** early groundwork\n**Left:** most of the polish\n**Next:** pick the next small step`,
+    url: `${issueUrl(p, n)}#issuecomment-${n}000${i + 2}`,
+    createdAt: daysAgoIso(now, d),
+  }))
+  return [...older, { body: journalBody(p, now), url: `${issueUrl(p, n)}#issuecomment-${n}0001`, createdAt: daysAgoIso(now, j.daysAgo) }]
+}
+
 // ---- git ----
+
 
 function statusText(p: DemoProject): string {
   const upstream = p.ahead === null ? '' : `...origin/${p.branch}${p.ahead > 0 ? ` [ahead ${p.ahead}]` : ''}`
@@ -111,6 +136,12 @@ function logText(p: DemoProject, n: number, now: Date): string {
     .join('')
 }
 
+/** `git rev-list --max-count=8 HEAD --not --remotes` : les commits d'avance ; sans amont (ahead null), tous ceux d'un projet publié. */
+function unpushedText(p: DemoProject): string {
+  const n = p.ahead ?? p.commits.length
+  return p.commits.slice(0, Math.min(n, 8)).map((_, i) => `${fullHash(p, i)}\n`).join('')
+}
+
 function git(args: string[], now: Date): Out | null {
   if (same(args, ['--version'])) return ok('git version 2.47.0\n')
   if (args[0] === '-C') {
@@ -118,6 +149,9 @@ function git(args: string[], now: Date): Out | null {
     if (!p) return null
     const rest = args.slice(2)
     if (same(rest, ['remote', 'get-url', 'origin'])) return p.github ? ok(`https://github.com/${DEMO_OWNER}/${p.name}.git\n`) : fail("error: No such remote 'origin'", 2)
+    // Remotes du dépôt (routes/projects.ts) : `origin` seulement pour un projet publié.
+    if (same(rest, ['remote'])) return ok(p.github ? 'origin\n' : '')
+    if (same(rest, ['rev-list', '--max-count=8', 'HEAD', '--not', '--remotes'])) return ok(unpushedText(p))
     if (same(rest, ['status', '--porcelain=v1', '--branch'])) return ok(statusText(p))
     if (rest.length === 3 && rest[0] === 'log' && /^-\d+$/.test(rest[1]) && rest[2] === LOG_FORMAT) return ok(logText(p, Number(rest[1].slice(1)), now))
     return null
@@ -170,10 +204,10 @@ function graphql(rest: string[], now: Date): Out | null {
         milestones: { nodes: m ? [{ ...m, open: { totalCount: m.open }, closed: { totalCount: m.closed } }] : [] },
         ideas: { nodes: issues.filter((i) => i.kind === 'idea').map((i) => rawIssue(p, i)) },
         bugs: { totalCount: p.bugs ?? 0 },
-        pullRequests: { totalCount: p.openPrs ?? 0 },
+        pullRequests: { totalCount: p.openPrs ?? 0, nodes: demoPrs(p, now) },
         journal: {
           nodes: journal
-            ? [{ number: journal.number, url: issueUrl(p, journal.number), comments: { nodes: [{ body: journalBody(p, now), url: `${issueUrl(p, journal.number)}#issuecomment-${journal.number}0001` }] } }]
+            ? [{ number: journal.number, url: issueUrl(p, journal.number), comments: { nodes: journalComments(p, journal.number, now) } }]
             : [],
         },
         label: p.journal ? { name: 'journal' } : null,
