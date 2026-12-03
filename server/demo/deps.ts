@@ -3,6 +3,7 @@ import type { Lang } from '../../shared/types.js'
 import type { Deps } from '../app.js'
 import { demoConfig, DEMO_PORT } from './config.js'
 import { DEMO_PROJECTS, daysAgoIso, demoPath } from './data.js'
+import { demoFloor } from './floor.js'
 import { demoRun, type DemoRun } from './run.js'
 import { demoScan, demoSkills } from './scan.js'
 
@@ -32,6 +33,7 @@ export function demoDeps(opts: { lang: Lang; port?: number; dev?: boolean; now?:
         active: false,
       })),
     }),
+    floor: async () => ({ readable: true, agents: demoFloor(now()) }),
     // Jamais atteint : toute écriture (lancement, éditeur, nouveau projet) est refusée avant (middleware demoMode).
     spawnDetached: () => {},
   }

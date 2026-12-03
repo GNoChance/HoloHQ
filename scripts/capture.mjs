@@ -216,6 +216,29 @@ async function main() {
     await sleep(1500)
     await shot(path.join(OUT, 'ideas.png'))
 
+    // 6b. The floor (Planets view, the default): ~6 s, ~10 fps, 800 px wide, cropped on the scene (taller than a usual window).
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1120, deviceScaleFactor: 1, mobile: false })
+    await navigate(`${BASE}?view=floor`)
+    await waitFor(`!!document.querySelector('.floor svg') && document.querySelectorAll('.floor-agent').length >= 4`, 'floor agents')
+    await sleep(1500)
+    const sceneBox = JSON.parse(await evaluate(`JSON.stringify((() => { const r = document.querySelector('.floor svg').getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height } })())`))
+    const floorFrames = []
+    cdp.onEvent = (method, params) => {
+      if (method !== 'Page.screencastFrame') return
+      void send('Page.screencastFrameAck', { sessionId: params.sessionId }).catch(() => {})
+      floorFrames.push({ buf: Buffer.from(params.data, 'base64'), at: Date.now() })
+    }
+    await send('Page.startScreencast', { format: 'png', maxWidth: 2200, maxHeight: 1400, everyNthFrame: 1 })
+    await sleep(6500)
+    await send('Page.stopScreencast')
+    cdp.onEvent = null
+    const floorKept = []
+    for (const f of floorFrames) if (!floorKept.length || f.at - floorKept[floorKept.length - 1].at >= 95) floorKept.push(f)
+    const floorCrop = { x: Math.round(sceneBox.x), y: Math.round(sceneBox.y), w: Math.round(sceneBox.width), h: Math.round(sceneBox.height) }
+    const floorH = Math.round((800 * floorCrop.h) / floorCrop.w)
+    console.log(`floor screencast: ${floorFrames.length} raw frames, ${floorKept.length} kept, scene ${floorCrop.w}x${floorCrop.h}`)
+    writeGif(gifenc, floorKept.map((f) => ({ png: resize(PNG.sync.read(f.buf), floorCrop, 800, floorH), at: f.at })), path.join(OUT, 'floor.gif'))
+
     // 7. Social preview 1280x640: generated page with the globe frame as background.
     const social = path.join(tmp, 'social.html')
     fs.writeFileSync(social, socialHtml(globePng.toString('base64')))
@@ -266,6 +289,8 @@ function resize(png, c, w, h) {
 }
 
 function writeGif({ GIFEncoder, quantize, applyPalette }, frames, file) {
+  if (!frames.length) throw new Error(`no frames captured for ${path.basename(file)}`)
+  const name = path.basename(file)
   const { width, height } = frames[0].png
   // One palette from a handful of frames (every 6th), RGB565.
   const sample = frames.filter((_, i) => i % 6 === 0).map((f) => f.png.data)
@@ -282,7 +307,7 @@ function writeGif({ GIFEncoder, quantize, applyPalette }, frames, file) {
   gif.finish()
   fs.writeFileSync(file, gif.bytes())
   const total = frames.reduce((s, f, i) => s + Math.max(20, Math.round((frames[i + 1]?.at ?? f.at + 100) - f.at)), 0)
-  console.log(`globe.gif: ${frames.length} frames, ${(total / 1000).toFixed(1)} s, ${width}x${height}, ${(gif.bytes().length / 1024).toFixed(0)} KB`)
+  console.log(`${name}: ${frames.length} frames, ${(total / 1000).toFixed(1)} s, ${width}x${height}, ${(gif.bytes().length / 1024).toFixed(0)} KB`)
 }
 
 function socialHtml(globeB64) {

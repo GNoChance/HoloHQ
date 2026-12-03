@@ -6,6 +6,7 @@ import type { HomeProject, Tier } from '../../../../shared/types'
 import { labelRank, maskOverlaps, type LabelBox } from '../../lib/overlap'
 import { hottestId, layoutOrbits } from '../../lib/orbits'
 import { ago } from '../../lib/time'
+import { useReducedMotion } from '../../lib/useReducedMotion'
 import { useT, type T } from '../../i18n/I18n'
 import { useEffects, useTheme } from '../../theme/ThemeProvider'
 import { globeColors, type GlobeColors } from '../../theme/palette'
@@ -33,17 +34,6 @@ const ORBIT: Record<Tier, { radius: number; tilt: [number, number, number]; spee
   veille: { radius: 2.85, tilt: [0.2, 0, 0.5], speed: 0.035, size: 0.04 },
 }
 const TIERS: Tier[] = ['actif', 'recent', 'veille']
-
-function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
-  useEffect(() => {
-    const mq = matchMedia('(prefers-reduced-motion: reduce)')
-    const onChange = () => setReduced(mq.matches)
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
-  }, [])
-  return reduced
-}
 
 function useWindowFocus(): boolean {
   const [focused, setFocused] = useState(() => document.hasFocus())

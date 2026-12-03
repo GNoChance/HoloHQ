@@ -58,3 +58,15 @@ export interface CommitRef { hash: string; date: string; subject: string; unpush
 /** Une conversation Claude Code locale, rattachée à un projet. `title: null` : afficher « Sans titre ». */
 export interface ClaudeConversation { id: string; title: string | null; updatedAt: string; branch: string | null; lastPrompt: string | null; active: boolean }
 export type ConversationsResult = { readable: true; items: ClaudeConversation[] } | { readable: false }
+
+/** L'étage : les sessions Claude Code et leurs sous-agents au travail. */
+export type AgentState = 'working' | 'waiting' | 'resting'
+export type ActionVerb = 'edit' | 'read' | 'run' | 'search' | 'delegate' | 'web' | 'other'
+export interface AgentAction { verb: ActionVerb; target: string | null }
+export interface FloorAgent {
+  id: string; kind: 'session' | 'subagent'; parentId: string | null; projectId: string | null; state: AgentState
+  title: string | null; role: string | null; model: string | null; task: string | null; action: AgentAction | null
+  since: string; updatedAt: string
+}
+export interface FloorProject { id: string; name: string; tier: Tier; lastActivity: string | null }
+export interface FloorData { generatedAt: string; readable: boolean; projects: FloorProject[]; agents: FloorAgent[] }

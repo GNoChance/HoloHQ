@@ -1,6 +1,7 @@
 import { Hono, type MiddlewareHandler } from 'hono'
 import { errorBody } from '../shared/errors.js'
 import type { ConversationsResult, HoloConfig } from '../shared/types.js'
+import type { FloorRead } from './claude/floor.js'
 import type { Run } from './exec.js'
 import type { LaunchCtx } from './launch.js'
 import { clearCaches } from './cache.js'
@@ -11,6 +12,7 @@ import type { AutostartResult } from './autostartRun.js'
 import { register as registerActions } from './routes/actions.js'
 import { register as registerAutostart } from './routes/autostart.js'
 import { register as registerConversations } from './routes/conversations.js'
+import { register as registerFloor } from './routes/floor.js'
 import { register as registerDetail } from './routes/detail.js'
 import { register as registerLaunch } from './routes/launch.js'
 import { register as registerHome } from './routes/home.js'
@@ -37,6 +39,8 @@ export interface Deps {
   listSkills?: typeof listSkills
   /** Conversations Claude Code d'un projet ; le lecteur du disque en production, fictif en démo ; absent, liste vide. */
   conversations?: (projectPath: string) => Promise<ConversationsResult>
+  /** Agents Claude Code de l'étage (sessions et sous-agents) ; le lecteur du disque en production, fictif en démo ; absent, étage vide. */
+  floor?: () => Promise<FloorRead>
 }
 
 /** Démo : seules les lectures (GET, HEAD) et /api/refresh (vidage du cache) passent. */
@@ -63,6 +67,7 @@ export function createApp(deps: Deps): Hono {
   registerRemotes(app, deps)
   registerHome(app, deps)
   registerConversations(app, deps)
+  registerFloor(app, deps)
   registerLaunch(app, deps)
   registerWrite(app, deps)
   registerActions(app, deps)

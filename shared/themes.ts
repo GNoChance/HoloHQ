@@ -10,7 +10,11 @@ export interface Theme {
   glow: number
 }
 export interface CustomColors { accent: string; accent2: string; mode: 'dark' | 'light' }
-export interface Appearance { theme: ThemeId; custom?: CustomColors; effects: Effects }
+export type FloorView = 'planets' | 'tower' | 'openspace'
+export const FLOOR_VIEWS: readonly FloorView[] = ['planets', 'tower', 'openspace']
+/** Rendu de l'étage ; `floor` absent = planètes (le défaut garde la forme des configs existantes). */
+export interface Appearance { theme: ThemeId; custom?: CustomColors; effects: Effects; floor?: FloorView }
+export const floorViewOf = (a: Appearance): FloorView => a.floor ?? 'planets'
 
 export const THEME_IDS: readonly ThemeId[] = ['holo', 'mars', 'terminal', 'nebula', 'day', 'custom']
 export const DEFAULT_APPEARANCE: Appearance = { theme: 'holo', effects: 'full' }

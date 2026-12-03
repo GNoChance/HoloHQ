@@ -6,6 +6,7 @@ import { serve } from '@hono/node-server'
 import { realAutostartDeps, runAutostart } from './autostartRun.js'
 import { createApp, type Deps } from './app.js'
 import { openBrowser } from './browser.js'
+import { createFloorReader } from './claude/floor.js'
 import { claudeProjectsRoot, createHistoryReader } from './claude/history.js'
 import { configPath, loadConfig, localeLang, portFromEnv } from './config.js'
 import { DEMO_PORT } from './demo/config.js'
@@ -85,6 +86,7 @@ function realDepsFor(opts: StartOptions, port: number): Deps {
     now,
     // Un seul lecteur par processus : il garde un cache par fichier.
     conversations: createHistoryReader({ root: claudeProjectsRoot(process.env, homedir()), platform: process.platform, now }),
+    floor: createFloorReader({ root: claudeProjectsRoot(process.env, homedir()), now }),
     spawnDetached: (cmd, args, cwd) => {
       const child = spawn(cmd, args, { cwd, detached: true, stdio: 'ignore', windowsHide: false })
       child.on('error', (e) => log(`Launch failed (${cmd}): ${e.message}`))

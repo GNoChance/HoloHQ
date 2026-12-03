@@ -296,3 +296,161 @@ input[type='color'] { width: 34px; height: 24px; padding: 0 2px; border: 1px sol
 .side-item:disabled { opacity: 0.5; cursor: default; }
 /* « + Nouvelle skill » : bordure pointillée. */
 .btn-dashed { border-style: dashed; background: transparent; color: var(--c); box-shadow: none; }
+
+/* Étage : agents Claude Code au travail. Couleurs du thème uniquement ; toute animation est sous
+   .floor:not(.floor-still) (effets discrets, mouvement réduit) et coupée aussi par prefers-reduced-motion. */
+.floor { position: relative; max-width: 1600px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.floor-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; }
+.floor-title { margin: 0; font-size: 20px; font-weight: 700; }
+.floor-counts { font-family: var(--font-mono); font-size: 12px; color: var(--c2); letter-spacing: 0.05em; }
+.floor-legend { display: flex; flex-wrap: wrap; gap: 16px; margin-left: auto; font-size: 12px; color: var(--muted); }
+.floor-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.floor-legend i { display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-family: var(--font-mono); }
+.floor-legend-bubble { width: 14px; height: 9px; border-radius: 5px; background: var(--title); }
+.floor-legend-badge { width: 12px; height: 12px; border-radius: 50%; background: var(--c2); color: var(--bg); font-size: 9px; font-weight: 700; }
+.floor-legend-z { width: 12px; color: var(--muted); font-size: 11px; font-weight: 600; }
+.floor-error { font-size: 12px; border: 1px solid color-mix(in srgb, var(--err) 50%, transparent); background: color-mix(in srgb, var(--err) 8%, transparent); padding: 4px 10px; align-self: flex-start; }
+.floor-note { font-size: 13px; }
+.floor-scene { display: block; width: 100%; height: auto; }
+.floor-scene text { font-family: var(--font-mono); }
+.floor-more { font-size: 13px; font-weight: 700; fill: var(--c2); }
+.floor-small text { font-size: 12px; fill: var(--node-cold); }
+.floor-band-line { stroke: var(--line); }
+/* Planètes : la station au centre, une planète par grand projet. La page défile si le système est haut. */
+.floor-stars circle { fill: var(--muted); opacity: 0.4; }
+.floor-rings circle { fill: none; stroke: var(--line); stroke-dasharray: 3 7; }
+.floor-station-core { fill: var(--panel-a); stroke: var(--c); stroke-width: 2; }
+.floor-station-pulse { fill: none; stroke: color-mix(in srgb, var(--c) 45%, transparent); }
+.floor-station text { font-size: 14px; font-weight: 700; letter-spacing: 0.12em; fill: var(--c); }
+.floor-planet-halo { fill: color-mix(in srgb, var(--c) 5%, transparent); pointer-events: none; }
+/* Anneau d'une planète habitée : le seul décor qui tourne, lentement. */
+.floor-orbit-path { fill: none; stroke: color-mix(in srgb, var(--c) 65%, transparent); stroke-width: 2; stroke-dasharray: 14 9; pointer-events: none; transform-origin: 0 0; transform-box: view-box; }
+.floor-planet-body { fill: color-mix(in srgb, var(--node-cold) 22%, var(--panel-b)); stroke: var(--node-cold); stroke-width: 1.5; }
+.floor-planet.busy .floor-planet-body { fill: color-mix(in srgb, var(--c) 22%, var(--panel-a)); stroke: var(--c); stroke-width: 2; }
+.floor-planet-glint { fill: none; stroke: color-mix(in srgb, var(--hi) 45%, transparent); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+.floor-planet-name { font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; fill: var(--node-sub); }
+.floor-planet.busy .floor-planet-name { fill: var(--c); }
+/* Nom et « +N » lisibles par-dessus une orbite : un liseré de la couleur du fond. */
+.floor-planet-name, .floor-planet .floor-more { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+.floor-planet.link:focus-visible .floor-planet-body { stroke: var(--c2); stroke-dasharray: 4 3; }
+.floor .link { cursor: pointer; }
+.floor .link:hover text, .floor .link:focus-visible text { fill: var(--hi); }
+.floor .link:focus-visible, .floor-agent:focus-visible { outline: none; }
+.floor .link:focus-visible text { text-decoration: underline; }
+/* Personnages */
+.floor-agent { cursor: pointer; }
+.floor-agent-hit { fill: transparent; }
+.floor-agent-ring { fill: none; stroke: transparent; stroke-width: 1.5; }
+.floor-agent.selected .floor-agent-ring { stroke: var(--c); fill: color-mix(in srgb, var(--c) 10%, transparent); }
+.floor-agent:focus-visible .floor-agent-ring { stroke: var(--c2); stroke-dasharray: 3 2; }
+.floor-agent-shadow { fill: color-mix(in srgb, var(--bg) 60%, transparent); }
+.floor-agent-head { fill: var(--title); }
+.floor-agent-body { stroke: color-mix(in srgb, var(--bg) 40%, transparent); stroke-width: 0.8; }
+.floor-resting .floor-agent-body, .floor-resting .floor-agent-head { opacity: 0.6; }
+.floor-badge circle { fill: var(--c2); }
+.floor-badge text { font-size: 10px; font-weight: 700; fill: var(--bg); }
+.floor-zz text { font-size: 10px; font-weight: 600; fill: var(--muted); }
+.floor-bubble rect, .floor-bubble path { fill: var(--title); }
+.floor-bubble-stem { stroke: var(--title); stroke-width: 1; stroke-dasharray: 2 2; }
+.floor-bubble text { font-size: 9px; fill: var(--bg); }
+.floor-agent-tag { font-size: 8px; fill: var(--node-sub); paint-order: stroke; stroke: var(--bg); stroke-width: 2.5px; stroke-linejoin: round; }
+/* En sortie : plus de clic (et sans animation, il disparaît au rendu suivant). */
+.floor-agent.leaving { pointer-events: none; }
+/* Immeuble : la page défile si la tour est plus haute que la fenêtre. */
+.floor-tower { max-width: 1240px; margin: 0 auto; }
+.floor-roof-slab { fill: var(--panel-a); stroke: var(--line); }
+.floor-roof-sign { fill: var(--panel-b); stroke: var(--c); }
+.floor-roof-text { font-size: 13px; font-weight: 700; letter-spacing: 0.14em; fill: var(--c); }
+.floor-roof-mast { stroke: var(--node-sub); stroke-width: 2; }
+.floor-roof-light { fill: var(--c2); }
+.floor-ground { stroke: var(--line); stroke-width: 2; }
+.floor-storey-room { fill: color-mix(in srgb, var(--panel-b) 75%, var(--bg)); }
+.floor-storey.lit .floor-storey-room { fill: color-mix(in srgb, var(--c) 6%, var(--panel-a)); }
+.floor-glow-stop { stop-color: var(--c); }
+.floor-storey-plane { fill: color-mix(in srgb, var(--node-cold) 14%, transparent); }
+.floor-storey-edge { stroke: var(--line); }
+.floor-storey-slab { fill: color-mix(in srgb, var(--node-cold) 35%, var(--panel-b)); }
+.floor-storey-label { fill: color-mix(in srgb, var(--panel-a) 55%, var(--bg)); }
+.floor-storey.link:focus-visible .floor-storey-room { stroke: var(--c2); stroke-dasharray: 4 3; }
+.floor-storey-name { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; fill: var(--node-sub); }
+.floor-storey.lit .floor-storey-name { fill: var(--c); }
+.floor-storey-count { font-size: 11px; fill: var(--muted); }
+.floor-door { fill: color-mix(in srgb, var(--bg) 50%, var(--panel-b)); stroke: var(--line); }
+.floor-furniture { pointer-events: none; }
+.floor-chair, .floor-desk-leg { fill: var(--node-cold); }
+.floor-desk-top { fill: var(--node-sub); }
+.floor-keyboard { fill: var(--node-cold-dot); }
+.floor-screen { fill: var(--node-cold-dot); stroke: var(--node-cold); stroke-width: 1; }
+.floor-screen.on { fill: var(--c); stroke: color-mix(in srgb, var(--c) 60%, var(--hi)); }
+.floor-sofa-seat { fill: color-mix(in srgb, var(--c2) 40%, var(--panel-a)); }
+.floor-sofa-back { fill: color-mix(in srgb, var(--c2) 26%, var(--panel-a)); }
+/* Open-space : un tapis par projet (bord de la couleur du projet), le café en bas à droite. La page défile si la salle est haute. */
+.floor-openspace { margin: 0 auto; }
+.floor-os-floor { fill: color-mix(in srgb, var(--panel-b) 70%, var(--bg)); stroke: var(--line); }
+.floor-os-grid { fill: none; stroke: color-mix(in srgb, var(--line) 45%, transparent); }
+.floor-island-rug { fill: color-mix(in srgb, var(--tone) 7%, var(--panel-a)); stroke: color-mix(in srgb, var(--tone) 45%, transparent); stroke-width: 1.5; }
+.floor-island.lit .floor-island-rug { fill: color-mix(in srgb, var(--tone) 13%, var(--panel-a)); stroke: var(--tone); }
+.floor-island-head { fill: color-mix(in srgb, var(--tone) 12%, transparent); pointer-events: none; }
+.floor-island-name { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; fill: var(--node-sub); }
+.floor-island.lit .floor-island-name { fill: var(--tone); }
+.floor-island-count { font-size: 11px; fill: var(--muted); }
+.floor-island .floor-more { font-size: 12px; }
+.floor-island.link:focus-visible .floor-island-rug { stroke: var(--c2); stroke-dasharray: 4 3; }
+.floor-cafe-rug { fill: color-mix(in srgb, var(--c2) 8%, var(--panel-a)); stroke: color-mix(in srgb, var(--c2) 40%, transparent); stroke-width: 1.5; }
+.floor-cafe-name { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; fill: var(--c2); }
+.floor-cafe-name .floor-more { font-size: 11px; letter-spacing: 0; text-transform: none; }
+.floor-counter { fill: color-mix(in srgb, var(--c2) 30%, var(--panel-b)); }
+.floor-machine { fill: var(--node-sub); }
+.floor-cup { fill: var(--title); }
+.floor-stool { fill: color-mix(in srgb, var(--c2) 45%, var(--panel-a)); }
+.floor-table { fill: var(--node-sub); }
+.floor-steam path { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-linecap: round; opacity: 0.6; }
+/* Au café, chaque agent porte un liseré de la couleur de son projet : seul son remplissage pâlit (au repos), le liseré reste net. */
+.floor-agent.trim .floor-agent-body, .floor-agent.trim .floor-agent-head { stroke: var(--trim); stroke-width: 1.8px; opacity: 1; fill-opacity: 0.6; }
+/* Fiche d'un agent : popover placé par AgentCard sous le personnage. */
+.card.floor-card { position: absolute; z-index: 5; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.floor-card-title { color: var(--title); font-weight: 700; overflow-wrap: anywhere; }
+.floor-card-state { font-family: var(--font-mono); font-size: 11px; }
+.floor-card-state.floor-working { color: var(--ok); }
+.floor-card-state.floor-waiting { color: var(--c2); }
+.floor-card-state.floor-resting { color: var(--muted); }
+.floor-card .btn { align-self: flex-start; }
+/* Animations */
+.floor:not(.floor-still) .floor-scene .floor-typing { transform-box: fill-box; animation: floor-type 0.5s steps(2) infinite; }
+.floor:not(.floor-still) .floor-scene .floor-badge { animation: floor-pulse 1.6s ease-in-out infinite; }
+.floor:not(.floor-still) .floor-scene .floor-zz text { animation: floor-zz 3s ease-in-out infinite; }
+@keyframes floor-type { 50% { transform: translateY(-1.5px) } }
+@keyframes floor-pulse { 50% { opacity: 0.45 } }
+@keyframes floor-zz { 0% { opacity: 0; transform: translate(0, 0) } 40% { opacity: 0.9 } 100% { opacity: 0; transform: translate(5px, -10px) } }
+.floor:not(.floor-still) .floor-scene .floor-orbit-path { animation: floor-spin 90s linear infinite; }
+.floor:not(.floor-still) .floor-scene .floor-stars circle { animation: floor-twinkle 5s ease-in-out infinite; }
+.floor:not(.floor-still) .floor-scene .floor-station-pulse { animation: floor-pulse 2.4s ease-in-out infinite; }
+@keyframes floor-spin { to { transform: rotate(360deg) } }
+@keyframes floor-twinkle { 50% { opacity: 0.1 } }
+.floor:not(.floor-still) .floor-scene .floor-screen.on { animation: floor-flicker 1.8s ease-in-out infinite; }
+.floor:not(.floor-still) .floor-scene .floor-roof-light { animation: floor-pulse 2.4s ease-in-out infinite; }
+@keyframes floor-flicker { 50% { opacity: 0.62 } }
+/* Un sous-agent qui apparaît sort de la porte, marche jusqu'à son poste et s'assoit (une seule fois). */
+.floor:not(.floor-still) .floor-scene .floor-walk { animation: floor-walk 1.6s ease-in-out both; }
+@keyframes floor-walk {
+  0% { transform: translate(var(--walk-x), var(--walk-y)) }
+  80% { transform: translate(0px, var(--walk-y)) }
+  100% { transform: translate(0px, 0px) }
+}
+/* Open-space : le sous-agent part du café et va droit à son poste ; la vapeur de la machine monte. */
+.floor:not(.floor-still) .floor-scene .floor-walk.floor-stroll { animation: floor-stroll 1.8s ease-in-out both; }
+@keyframes floor-stroll { from { transform: translate(var(--walk-x), var(--walk-y)) } to { transform: translate(0px, 0px) } }
+.floor:not(.floor-still) .floor-scene .floor-steam path { animation: floor-steam 1.5s ease-out infinite; }
+@keyframes floor-steam { 0% { opacity: 0; transform: translateY(3px) } 40% { opacity: 0.7 } 100% { opacity: 0; transform: translateY(-5px) } }
+/* Arrivée et départ d'un agent (le départ l'emporte : plus précis, plus loin). */
+.floor:not(.floor-still) .floor-scene .floor-agent { transform-box: fill-box; transform-origin: 50% 100%; animation: floor-arrive 0.5s ease-out both; }
+.floor:not(.floor-still) .floor-scene .floor-agent.leaving { animation: floor-leave 1.2s ease-in forwards; }
+@keyframes floor-arrive { from { opacity: 0; transform: scale(0.4) } to { opacity: 1; transform: none } }
+@keyframes floor-leave { from { opacity: 1; transform: none } to { opacity: 0; transform: scale(0.4) } }
+html.unfocused .floor * { animation-play-state: paused !important; }
+/* Arrivée et départ sont brefs et ponctuels : ils vont au bout même fenêtre inactive (sinon un agent arrivé resterait invisible). */
+html.unfocused .floor .floor-scene .floor-agent, html.unfocused .floor .floor-scene .floor-walk { animation-play-state: running !important; }
+@media (prefers-reduced-motion: reduce) {
+  .floor *, .floor-title { animation: none !important; }
+}
+.floor-still .floor-title { animation: none; }

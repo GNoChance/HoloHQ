@@ -1,5 +1,5 @@
 import type { Lang } from '../../../shared/types'
-import { DEFAULT_APPEARANCE, THEME_IDS, type Appearance, type CustomColors } from '../../../shared/themes'
+import { DEFAULT_APPEARANCE, FLOOR_VIEWS, THEME_IDS, type Appearance, type CustomColors, type FloorView } from '../../../shared/themes'
 
 /**
  * Langue et apparence de la dernière config chargée, gardées dans le navigateur : l'écran de chargement
@@ -40,9 +40,10 @@ export function readUiPrefs(store: Store | undefined = browserStore()): UiPrefs 
   const theme = (THEME_IDS as readonly unknown[]).includes(a.theme) ? (a.theme as Appearance['theme']) : DEFAULT_APPEARANCE.theme
   const effects = a.effects === 'full' || a.effects === 'subtle' ? a.effects : DEFAULT_APPEARANCE.effects
   const custom = customOf(a.custom)
+  const floor = (FLOOR_VIEWS as readonly unknown[]).includes(a.floor) ? { floor: a.floor as FloorView } : {}
   return {
     language: raw.language === 'fr' || raw.language === 'en' ? raw.language : DEFAULT_UI_PREFS.language,
-    appearance: custom ? { theme, custom, effects } : { theme, effects },
+    appearance: custom ? { theme, custom, effects, ...floor } : { theme, effects, ...floor },
   }
 }
 

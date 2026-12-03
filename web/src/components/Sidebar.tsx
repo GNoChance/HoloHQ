@@ -17,8 +17,11 @@ interface Props {
   projects: ProjectWithGit[] | null
   error: Failure | null
   selected: string | null
+  /** L'étage est affiché (aucun projet choisi). */
+  floor: boolean
   onSelect: (id: string) => void
   onHome: () => void
+  onFloor: () => void
   refreshKey: number
   onProjectCreated: (p: LocalProject) => void
 }
@@ -51,7 +54,7 @@ function SettingsDialog({ config, onClose, onSaved }: { config: ConfigInfo; onCl
   )
 }
 
-export function Sidebar({ config, onConfigSaved, projects, error, selected, onSelect, onHome, refreshKey, onProjectCreated }: Props) {
+export function Sidebar({ config, onConfigSaved, projects, error, selected, floor, onSelect, onHome, onFloor, refreshKey, onProjectCreated }: Props) {
   const t = useT()
   const [creating, setCreating] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -118,8 +121,11 @@ export function Sidebar({ config, onConfigSaved, projects, error, selected, onSe
 
   return (
     <aside className="flex h-full w-64 shrink-0 flex-col gap-2 overflow-y-auto border-r p-3" style={{ borderColor: 'var(--line)' }}>
-      <button className={`side-item ${selected === null ? 'active' : ''}`} aria-current={selected === null ? 'page' : undefined} onClick={onHome}>
+      <button className={`side-item ${selected === null && !floor ? 'active' : ''}`} aria-current={selected === null && !floor ? 'page' : undefined} onClick={onHome}>
         {t('sidebar.home')}
+      </button>
+      <button className={`side-item ${selected === null && floor ? 'active' : ''}`} aria-current={selected === null && floor ? 'page' : undefined} onClick={onFloor}>
+        {t('sidebar.floor')}
       </button>
       <button className="btn btn-primary w-full justify-center" onClick={() => setCreating(true)}>
         {t('sidebar.new')}

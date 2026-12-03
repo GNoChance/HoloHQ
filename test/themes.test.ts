@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { contrast, ensureContrast, mix, parseHex, toHex } from '../shared/color'
-import { COLD_FAR_MIN, COLD_FAR_OPACITY, DEFAULT_APPEARANCE, PRESETS, customTheme, resolveTheme, themeVars, type Theme } from '../shared/themes'
+import { COLD_FAR_MIN, COLD_FAR_OPACITY, DEFAULT_APPEARANCE, PRESETS, floorViewOf, customTheme, resolveTheme, themeVars, type Theme } from '../shared/themes'
 
 function expectReadable(t: Theme) {
   expect(contrast(t.text, t.bg), `${t.id} text/bg`).toBeGreaterThanOrEqual(4.5)
@@ -110,5 +110,12 @@ describe('themes', () => {
       expect(subtle, t.id).toBeLessThan(full)
     }
     expect(themeVars(PRESETS.holo, 'full')['--c']).toBe('#4fd8ff')
+  })
+})
+
+describe('floorViewOf', () => {
+  it('floorViewOf defaults to planets', () => {
+    expect(floorViewOf({ theme: 'holo', effects: 'full' })).toBe('planets')
+    expect(floorViewOf({ theme: 'holo', effects: 'full', floor: 'openspace' })).toBe('openspace')
   })
 })

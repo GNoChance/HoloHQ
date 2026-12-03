@@ -41,12 +41,12 @@ export function encodeProjectDir(projectPath: string): string {
 }
 
 /** Chemin comparable : normalisé pour l'OS ciblé ; sous Windows sans casse, `/` ramené à `\`, sans séparateur final. */
-function comparable(p: string, platform: NodeJS.Platform): string {
+export function comparable(p: string, platform: NodeJS.Platform): string {
   if (platform === 'win32') return win32.normalize(p.replace(/\//g, '\\')).replace(/\\+$/, '').toLowerCase()
   return posix.normalize(p).replace(/\/+$/, '')
 }
 
-function oneLine(s: string): string {
+export function oneLine(s: string): string {
   return [...s.replace(/\s+/g, ' ').trim()].slice(0, TEXT_MAX).join('')
 }
 
@@ -59,7 +59,7 @@ const CLAUDE_BLOCK = new RegExp(`<(${CLAUDE_TAGS})(?:\\s[^>]*)?>[\\s\\S]*?</\\1>
 const CLAUDE_LONE_TAG = new RegExp(`</?(?:${CLAUDE_TAGS})(?:\\s[^>]*)?>`, 'gi')
 
 /** Texte d'une demande : le nom d'une commande slash, sinon le texte sans les blocs balisés par Claude Code. */
-function cleanText(raw: string): string | null {
+export function cleanText(raw: string): string | null {
   const cmd = /<command-name>([\s\S]*?)<\/command-name>/.exec(raw)
   if (cmd) return oneLine(cmd[1]) || null
   const stripped = raw.replace(CLAUDE_BLOCK, ' ').replace(CLAUDE_LONE_TAG, ' ')

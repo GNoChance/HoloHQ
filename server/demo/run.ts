@@ -147,8 +147,11 @@ function git(args: string[], now: Date): Out | null {
   if (args[0] === '-C') {
     const p = byPath(args[1])
     if (!p) return null
-    const rest = args.slice(2)
+    const rest = args.slice(2).filter((a) => a !== '--no-optional-locks')
     if (same(rest, ['remote', 'get-url', 'origin'])) return p.github ? ok(`https://github.com/${DEMO_OWNER}/${p.name}.git\n`) : fail("error: No such remote 'origin'", 2)
+    // L'étage (routes/floor.ts) : worktrees et date du dernier commit.
+    if (same(rest, ['worktree', 'list', '--porcelain'])) return ok(`worktree ${demoPath(p.name)}\n`)
+    if (same(rest, ['log', '-1', '--format=%cI'])) return ok(p.commits.length ? `${daysAgoIso(now, p.commits[0][0])}\n` : '')
     // Remotes du dépôt (routes/projects.ts) : `origin` seulement pour un projet publié.
     if (same(rest, ['remote'])) return ok(p.github ? 'origin\n' : '')
     if (same(rest, ['rev-list', '--max-count=8', 'HEAD', '--not', '--remotes'])) return ok(unpushedText(p))

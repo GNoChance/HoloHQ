@@ -33,6 +33,13 @@ It runs on your machine and reads through `git` and `gh`. It talks only to GitHu
 ![A project page](docs/assets/project.png)
 ![The ideas map](docs/assets/ideas.png)
 
+## The floor: your agents at work
+
+![The floor: Claude Code sessions and subagents by project](docs/assets/floor.gif)
+
+Click **Floor** in the sidebar (or add `?view=floor` to the URL) to see every Claude Code session and subagent, grouped by project, live. Pick the rendering in Settings → "Floor view": **Planets** (default), **Tower** or **Open space**. Agents are working (animated, with a bubble of their last action), waiting for you (a pulsing "!") or resting ("z"), and subagents sit next to their session with a short "role · model" tag.
+It only reads Claude Code's local transcript files: nothing to install, nothing leaves your machine. Known limitations: a pending permission prompt looks like "working", and a closed terminal can still show "waiting for you" for a while.
+
 ## Install
 
 Requirements: Node 22 or later, `git`, and the [GitHub CLI](https://cli.github.com) logged in. [Claude Code](https://claude.com/claude-code) (`claude`) is optional: only the "Open in Claude" buttons need it.

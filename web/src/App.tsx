@@ -2,10 +2,11 @@ import { useCallback, useEffect, useState } from 'react'
 import type { ConfigInfo, LocalProject, ProjectDetail, RemoteRepo } from '../../shared/types'
 import { api } from './api'
 import { I18nProvider } from './i18n/I18n'
-import { DEFAULT_APPEARANCE } from '../../shared/themes'
+import { DEFAULT_APPEARANCE, floorViewOf } from '../../shared/themes'
 import { ThemeProvider } from './theme/ThemeProvider'
 import { Welcome } from './components/Welcome'
 import { DemoBanner } from './components/DemoBanner'
+import { FloorPage } from './components/floor/FloorPage'
 import { HomePage } from './components/HomePage'
 import { IdeasTabs } from './components/IdeasTabs'
 import { ActionsCard } from './components/ActionsCard'
@@ -23,6 +24,11 @@ type DetailResp = ProjectDetail | { detail: null; reason: string }
 
 function readSelected(): string | null {
   return new URLSearchParams(location.search).get('p')
+}
+
+/** `?view=floor` : l'étage à la place de l'accueil (un projet choisi passe devant). */
+function readFloor(): boolean {
+  return new URLSearchParams(location.search).get('view') === 'floor'
 }
 
 /** Écran d'attente (ou d'échec) de la config, déjà dans la langue et le thème gardés en cache. */
@@ -97,6 +103,7 @@ function Cockpit({ config, onConfigSaved, onRecheck, banner, onBannerClose }: { 
   const [projects, setProjects] = useState<ProjectWithGit[] | null>(null)
   const [projErr, setProjErr] = useState<Failure | null>(null)
   const [rawSelected, setSelected] = useState<string | null>(readSelected)
+  const [floor, setFloor] = useState(readFloor)
   const [detail, setDetail] = useState<ProjectDetail | null | undefined>(undefined)
   const [noRepo, setNoRepo] = useState(false)
   const [detailErr, setDetailErr] = useState<Failure | null>(null)
@@ -127,7 +134,10 @@ function Cockpit({ config, onConfigSaved, onRecheck, banner, onBannerClose }: { 
   }, [loadProjects])
 
   useEffect(() => {
-    const onPop = () => setSelected(readSelected())
+    const onPop = () => {
+      setSelected(readSelected())
+      setFloor(readFloor())
+    }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
@@ -136,6 +146,7 @@ function Cockpit({ config, onConfigSaved, onRecheck, banner, onBannerClose }: { 
     const go = () => {
       history.pushState(null, '', `?p=${encodeURIComponent(id)}`)
       setSelected(id)
+      setFloor(false)
     }
     // Projet apparu hors de HoloHQ (vu par l'accueil, pas encore par la liste) : on recharge la liste d'abord.
     if (projects && !projects.some((p) => p.id === id)) {
@@ -146,9 +157,17 @@ function Cockpit({ config, onConfigSaved, onRecheck, banner, onBannerClose }: { 
   }
 
   const goHome = () => {
-    if (selected === null) return
+    if (selected === null && !floor) return
     history.pushState(null, '', location.pathname)
     setSelected(null)
+    setFloor(false)
+  }
+
+  const goFloor = () => {
+    if (selected === null && floor) return
+    history.pushState(null, '', '?view=floor')
+    setSelected(null)
+    setFloor(true)
   }
 
   useEffect(() => {
@@ -217,7 +236,7 @@ function Cockpit({ config, onConfigSaved, onRecheck, banner, onBannerClose }: { 
 
   return (
     <div className="flex h-full">
-      <Sidebar config={config} onConfigSaved={() => { onConfigSaved(); void refresh() }} projects={projects} error={projErr} selected={selected} onSelect={select} onHome={goHome} refreshKey={tick} onProjectCreated={created} />
+      <Sidebar config={config} onConfigSaved={() => { onConfigSaved(); void refresh() }} projects={projects} error={projErr} selected={selected} floor={floor} onSelect={select} onHome={goHome} onFloor={goFloor} refreshKey={tick} onProjectCreated={created} />
       <div className="relative min-w-0 flex-1 overflow-hidden">
       <div className="hud-scan" aria-hidden />
       <main className="h-full overflow-y-auto p-6">
@@ -240,6 +259,8 @@ function Cockpit({ config, onConfigSaved, onRecheck, banner, onBannerClose }: { 
             <SkillsBar key={`s${project.id}`} projectId={project.id} claudeMissing={claudeMissing} />
             <IdeasTabs key={`i${project.id}`} project={project} detail={detail} noRepo={noRepo} error={detailErr} onChanged={changed} />
           </div>
+        ) : selected === null && floor ? (
+          <FloorPage view={floorViewOf(config.appearance ?? DEFAULT_APPEARANCE)} onSelect={select} />
         ) : selected === null ? (
           <HomePage onSelect={select} resumeSkill={config.skills.resume} claudeMissing={claudeMissing} onRecheck={onRecheck} onRefresh={refresh} onRefreshed={loadProjects} />
         ) : (

@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { customTheme, PRESETS, resolveTheme, THEME_IDS, type Appearance, type CustomColors, type Effects, type Theme, type ThemeId } from '../../../shared/themes'
+import { customTheme, floorViewOf, PRESETS, resolveTheme, THEME_IDS, type Appearance, type CustomColors, type Effects, type FloorView, type Theme, type ThemeId } from '../../../shared/themes'
 import { useT } from '../i18n/I18n'
 import type { Key } from '../i18n/en'
 
@@ -17,6 +17,9 @@ export function customOf(value: Appearance): CustomColors {
 export function selectTheme(value: Appearance, id: ThemeId): Appearance {
   return id === 'custom' ? { ...value, theme: id, custom: customOf(value) } : { ...value, theme: id }
 }
+
+/** Choisit le rendu de l'étage ; le reste de l'apparence est gardé. */
+export const selectFloor = (value: Appearance, floor: FloorView): Appearance => ({ ...value, floor })
 
 /** Variables de la vignette : chacune peint le mini-accueil aux couleurs de son thème, quel que soit le thème actif. */
 const vignetteVars = (th: Theme) =>
@@ -84,6 +87,10 @@ export function ThemePicker({ value, onChange }: { value: Appearance; onChange: 
       <div className="flex items-center gap-2">
         <span className="label" style={{ margin: 0 }}>{t('settings.effects')}</span>
         <Toggle<Effects> label={t('settings.effects')} value={value.effects} options={[['full', t('settings.effectsFull')], ['subtle', t('settings.effectsSubtle')]]} onChange={(effects) => onChange({ ...value, effects })} />
+      </div>
+      <div className="flex items-center gap-2">
+        <span className="label" style={{ margin: 0 }}>{t('settings.floorView')}</span>
+        <Toggle<FloorView> label={t('settings.floorView')} value={floorViewOf(value)} options={[['planets', t('settings.floorPlanets')], ['tower', t('settings.floorTower')], ['openspace', t('settings.floorOpenspace')]]} onChange={(floor) => onChange(selectFloor(value, floor))} />
       </div>
     </div>
   )

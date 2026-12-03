@@ -38,3 +38,13 @@ describe('langue et apparence mises en cache pour le premier écran', () => {
     expect(() => saveUiPrefs(DEFAULT_UI_PREFS, undefined)).not.toThrow()
   })
 })
+
+describe('floor in ui prefs', () => {
+  it('ui prefs keep a valid floor and drop an unknown one', () => {
+    const s = memory()
+    s.setItem('holohq.ui', JSON.stringify({ language: 'en', appearance: { theme: 'holo', effects: 'full', floor: 'openspace' } }))
+    expect(readUiPrefs(s).appearance).toEqual({ theme: 'holo', effects: 'full', floor: 'openspace' })
+    s.setItem('holohq.ui', JSON.stringify({ language: 'en', appearance: { theme: 'holo', effects: 'full', floor: 'loft' } }))
+    expect(readUiPrefs(s).appearance).toEqual({ theme: 'holo', effects: 'full' })
+  })
+})

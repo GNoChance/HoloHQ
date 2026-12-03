@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { customOf, selectTheme } from '../web/src/components/ThemePicker'
+import { customOf, selectFloor, selectTheme } from '../web/src/components/ThemePicker'
 import { PRESETS, type Appearance } from '../shared/themes'
 
 describe('selectTheme', () => {
@@ -16,5 +16,12 @@ describe('selectTheme', () => {
   })
   it('un préréglage sans Perso connu ne crée pas de couleurs Perso', () => {
     expect(selectTheme({ theme: 'holo', effects: 'full' }, 'terminal')).toEqual({ theme: 'terminal', effects: 'full' })
+  })
+})
+
+describe('selectFloor', () => {
+  it('sets appearance.floor and keeps the rest', () => {
+    const a: Appearance = { theme: 'mars', effects: 'subtle' }
+    expect(selectFloor(a, 'tower')).toEqual({ theme: 'mars', effects: 'subtle', floor: 'tower' })
   })
 })

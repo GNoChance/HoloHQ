@@ -290,3 +290,25 @@ describe('mode démo : interface', () => {
     }
   })
 })
+
+describe('mode démo : étage', () => {
+  it('demo floor has all three states and changes over time', async () => {
+    const { demoFloor } = await import('../server/demo/floor.js')
+    const t = new Date('2026-12-03T10:00:00Z')
+    for (const k of [0, 8000, 16000, 24000]) {
+      const a = demoFloor(new Date(t.getTime() + k))
+      expect(new Set(a.map((x) => x.state))).toEqual(new Set(['working', 'waiting', 'resting']))
+      expect(a.length).toBeGreaterThanOrEqual(6)
+    }
+    const ids = (d: Date) => demoFloor(d).map((x) => x.id).sort().join()
+    const t2 = new Date(t.getTime() + 16_000)
+    expect(ids(t)).not.toBe(ids(t2))
+    const { deps, get } = demoApp(() => t)
+    const r = await get<{ agents: Array<{ projectId: string | null }>; readable: boolean }>('/api/floor')
+    expect(r.status).toBe(200)
+    expect(r.body.readable).toBe(true)
+    expect(r.body.agents.some((a) => a.projectId !== null)).toBe(true)
+    expect(r.body.agents.some((a) => a.projectId === null)).toBe(true)
+    expect(deps.run.misses).toEqual([])
+  })
+})

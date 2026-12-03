@@ -3,7 +3,7 @@ import { copyFile, mkdir, writeFile } from 'node:fs/promises'
 import { dirname, posix, win32 } from 'node:path'
 import { errorBody, type ApiErrorBody, type ConfigReason } from '../shared/errors.js'
 import { parseHex } from '../shared/color.js'
-import { DEFAULT_APPEARANCE, THEME_IDS, type Appearance, type CustomColors, type Effects, type ThemeId } from '../shared/themes.js'
+import { DEFAULT_APPEARANCE, THEME_IDS, FLOOR_VIEWS, type Appearance, type CustomColors, type Effects, type FloorView, type ThemeId } from '../shared/themes.js'
 import type { Lang, HoloConfig, SkillsConfig } from '../shared/types.js'
 import { SKILL_NAME } from './skills.js'
 
@@ -45,6 +45,7 @@ export function defaultConfig(home: string, exists: (p: string) => boolean, loca
 const isObj = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v)
 const isThemeId = (v: unknown): v is ThemeId => typeof v === 'string' && (THEME_IDS as readonly string[]).includes(v)
 const isEffects = (v: unknown): v is Effects => v === 'full' || v === 'subtle'
+const isFloor = (v: unknown): v is FloorView => (FLOOR_VIEWS as readonly unknown[]).includes(v)
 /** Couleur `#rrggbb` normalisée en minuscules ; null sinon. */
 const hexColor = (v: unknown): string | null => (typeof v === 'string' && parseHex(v) ? v.toLowerCase() : null)
 function customColors(v: unknown): CustomColors | null {
@@ -55,14 +56,16 @@ function customColors(v: unknown): CustomColors | null {
 }
 
 /**
- * Apparence saisie : thème connu, couleurs `#rrggbb`, effets full/subtle ; null si un champ est invalide.
+ * Apparence saisie : thème connu, couleurs `#rrggbb`, effets full/subtle, rendu de l'étage connu s'il est donné ; null si un champ est invalide.
  * Perso exige ses deux couleurs (sinon l'interface afficherait Holo en croyant Perso choisi).
  */
 function appearanceInput(v: unknown): Appearance | null {
   if (!isObj(v) || !isThemeId(v.theme) || !isEffects(v.effects)) return null
-  if (v.custom === undefined) return v.theme === 'custom' ? null : { theme: v.theme, effects: v.effects }
+  if (v.floor !== undefined && !isFloor(v.floor)) return null
+  const floor = v.floor === undefined ? {} : { floor: v.floor }
+  if (v.custom === undefined) return v.theme === 'custom' ? null : { theme: v.theme, effects: v.effects, ...floor }
   const custom = customColors(v.custom)
-  return custom ? { theme: v.theme, custom, effects: v.effects } : null
+  return custom ? { theme: v.theme, custom, effects: v.effects, ...floor } : null
 }
 
 /** Apparence lue dans le fichier : chaque champ invalide revient au défaut (Perso invalide écarté, Perso sans couleurs → Holo). */
@@ -72,6 +75,7 @@ function appearanceFromFile(v: unknown): Appearance {
   const theme = isThemeId(a.theme) && !(a.theme === 'custom' && !custom) ? a.theme : DEFAULT_APPEARANCE.theme
   const out: Appearance = { theme, effects: isEffects(a.effects) ? a.effects : DEFAULT_APPEARANCE.effects }
   if (custom) out.custom = custom
+  if (isFloor(a.floor)) out.floor = a.floor
   return out
 }
 

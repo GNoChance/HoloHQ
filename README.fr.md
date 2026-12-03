@@ -33,6 +33,13 @@ Tout tourne sur votre machine et lit via `git` et `gh`. Il ne parle qu'à GitHub
 ![Une page projet](docs/assets/project.png)
 ![La carte des idées](docs/assets/ideas.png)
 
+## L'étage : vos agents au travail
+
+![L'étage : les sessions et sous-agents Claude Code, par projet](docs/assets/floor.gif)
+
+Cliquez sur **Étage** dans la barre latérale (ou ajoutez `?view=floor` à l'URL) pour voir en direct chaque session et sous-agent Claude Code, par projet. Choisissez le rendu dans Réglages → « Rendu de l'étage » : **Planètes** (par défaut), **Immeuble** ou **Open-space**. Un agent est en fonction (animé, avec une bulle de sa dernière action), attend votre réponse (un « ! » qui pulse) ou est au repos (« z »), et les sous-agents se tiennent à côté de leur session avec une courte étiquette « rôle · modèle ».
+Il lit seulement les transcriptions locales de Claude Code : rien à installer, rien ne quitte votre machine. Limites connues : une demande de permission en attente ressemble à « en fonction », et un terminal fermé peut encore afficher « attend ta réponse » pendant un moment.
+
 ## Installation
 
 Prérequis : Node 22 ou plus, `git`, et le [GitHub CLI](https://cli.github.com) connecté. [Claude Code](https://claude.com/claude-code) (`claude`) est facultatif : seuls les boutons « Ouvrir dans Claude » en ont besoin.

@@ -211,3 +211,23 @@ describe('validateConfigInput : projectsRoot dans roots selon la plateforme', ()
     expect(validateConfigInput({ projectsRoot: '/home/ada/Code', roots: ['/home/ada/code'], language: 'en' }, 'linux').ok).toBe(false)
   })
 })
+
+describe('floor view setting', () => {
+  const base = { projectsRoot: '/home/ada/code', roots: ['/home/ada/code'], language: 'en' }
+  const fileWith = (appearance: unknown) => {
+    const f = join(mkdtempSync(join(tmpdir(), 'holohq-floor-')), 'config.json')
+    writeFileSync(f, JSON.stringify({ appearance }))
+    return f
+  }
+  it('config accepts appearance.floor', () => {
+    const r = validateConfigInput({ ...base, appearance: { theme: 'holo', effects: 'full', floor: 'tower' } }, 'linux')
+    expect(r).toEqual({ ok: true, value: expect.objectContaining({ appearance: { theme: 'holo', effects: 'full', floor: 'tower' } }) })
+    expect(loadConfig(fileWith({ theme: 'holo', effects: 'full', floor: 'tower' }), ctx).config.appearance).toEqual({ theme: 'holo', effects: 'full', floor: 'tower' })
+  })
+  it('config rejects an unknown floor', () => {
+    expect(validateConfigInput({ ...base, appearance: { theme: 'holo', effects: 'full', floor: 'loft' } }, 'linux')).toMatchObject({ ok: false, vars: { field: 'appearance', reason: 'appearance' } })
+  })
+  it('file with unknown floor falls back', () => {
+    expect(loadConfig(fileWith({ theme: 'holo', effects: 'full', floor: 'loft' }), ctx).config.appearance).toEqual({ theme: 'holo', effects: 'full' })
+  })
+})
